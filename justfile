@@ -112,7 +112,7 @@ biblioteksbruk:
 finnfnr:
     @meta --parallel exec -- sh -c "git log -p | grep -E '\b[0-9]{11}\b' || true"
 
-# starter Copilot i cplt med tilgang til sas-issues og gjenstaende, skillene fra gjenstaende og Kafka og Postgres for tester (f.eks. `just agent claude-sonnet-5.5`)
+# starter Copilot i cplt med tilgang til sas-issues og gjenstaende, skillene fra gjenstaende og sas-whiteboard og Kafka og Postgres for tester (f.eks. `just agent claude-sonnet-5.5`)
 [group('Copilot')]
 agent modell='claude-opus-5.5' *copilot-flagg:
     #!/usr/bin/env bash
@@ -123,6 +123,7 @@ agent modell='claude-opus-5.5' *copilot-flagg:
         [ -d "$repo/.git" ] && cplt_flagg+=(--repo-dir "$repo")
     done
     [ -d gjenstaende/.github/skills ] && copilot_flagg+=(--add-dir gjenstaende)
+    [ -d sas-whiteboard/.github/skills ] && copilot_flagg+=(--add-dir sas-whiteboard)
     if command -v docker >/dev/null && docker info >/dev/null 2>&1; then
         docker inspect test-kafka >/dev/null 2>&1 || docker run -d --rm --name test-kafka -p 9092:9092 apache/kafka-native:3.9.1 >/dev/null
         docker inspect test-postgres >/dev/null 2>&1 || docker run -d --rm --name test-postgres -e POSTGRES_PASSWORD=test -p 5432:5432 postgres:18-alpine >/dev/null
