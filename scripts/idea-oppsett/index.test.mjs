@@ -198,7 +198,7 @@ test('ordboka legges til i stavekontrollen én gang, og andre ordbøker og innst
   <component name="PropertiesComponent"><![CDATA[{"a": "b"}]]></component>
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="1" Folder0="/x" CustomDictionaries="1" CustomDictionary0="/x/egen.dic" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
 </project>`)
-    const ordbok = '$USER_HOME$/.cache/helse-sas-meta/ordbok/nb_NO.dic'
+    const ordbok = '$USER_HOME$/.cache/sp-sas-meta/ordbok/nb_NO.dic'
     oppdaterStavekontroll(dokument, ordbok)
     oppdaterStavekontroll(dokument, ordbok)
     const ut = skrivXml(dokument)
@@ -206,6 +206,6 @@ test('ordboka legges til i stavekontrollen én gang, og andre ordbøker og innst
     assert.match(ut, /DefaultDictionary="application-level"/)
     assert.match(ut, /CustomDictionaries="2"/)
     assert.match(ut, /CustomDictionary0="\/x\/egen.dic"/)
-    assert.match(ut, /CustomDictionary1="\$USER_HOME\$\/.cache\/helse-sas-meta\/ordbok\/nb_NO.dic"/)
+    assert.match(ut, /CustomDictionary1="\$USER_HOME\$\/.cache\/sp-sas-meta\/ordbok\/nb_NO.dic"/)
     assert.match(ut, /Folders="2"/)
 })

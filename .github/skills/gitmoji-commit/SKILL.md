@@ -36,7 +36,7 @@ Accept an optional list of contributing developers by name or handle, for exampl
 
 Context and reasoning when useful.
 
-Refs navikt/sas-issues#123
+Refs navikt/sp-sas-issues#123
 
 Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
 ```
@@ -66,16 +66,16 @@ the issue. The issue is the one the user names, the spec or ticket being
 implemented, or one named in the branch name or in commits being squashed.
 
 - Write the reference as its own paragraph after the body and before the
-  trailer block, one issue per line, for example `Refs navikt/sas-issues#123`.
+  trailer block, one issue per line, for example `Refs navikt/sp-sas-issues#123`.
 - Use the full `owner/repo#number` form whenever the issue lives in another
-  repository than the commit, as specs and tickets in `navikt/sas-issues` do.
+  repository than the commit, as specs and tickets in `navikt/sp-sas-issues` do.
   Use the short `#number` form only for an issue in the commit's own repository.
 - Use `Refs` by default. Use a closing keyword (`Closes owner/repo#123`) only
   when the user states that the commit completes the issue; GitHub closes the
   issue when the commit reaches the default branch.
 - During a squash, keep every issue reference from the range, deduplicated.
 - Verify the issue number against the issue itself, for example with
-  `gh issue view 123 --repo navikt/sas-issues`. Ask the user when the issue is
+  `gh issue view 123 --repo navikt/sp-sas-issues`. Ask the user when the issue is
   ambiguous.
 
 ## Co-authors

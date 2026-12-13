@@ -15,8 +15,9 @@ import { parseArgs, promisify } from "node:util";
 
 const exec = promisify(execFile);
 const META_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
-const ISSUE_REPO = "navikt/sas-issues";
-const ISSUE_REF = /navikt\/sas-issues#(\d+)/g;
+const ISSUE_REPO = "navikt/sp-sas-issues";
+// Eldre commits viser til issuene med det gamle navnet, navikt/sas-issues.
+const ISSUE_REF = /navikt\/(?:sp-)?sas-issues#(\d+)/g;
 const BOTS = ["dependabot", "github-actions", "renovate"];
 const TRAILER = /^(Co-authored-by|Signed-off-by|Refs|Closes|Fixes|Resolves)\b/i;
 const DEP_ROW = /^\|\s*\[?([^|\]]+?)\]?(?:\([^)]*\))?\s*\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|/;
@@ -79,12 +80,12 @@ async function sjekkPull(alle, til) {
   const hentet = await pool(alle, 16, ([, sti]) => sistHentet(sti));
   const gamle = alle.filter((_, i) => !hentet[i] || hentet[i] < til).map(([navn]) => navn);
   if (!gamle.length) return null;
-  return `Disse repoene er ikke hentet fra origin etter at uka var slutt (${tid(til)}): ${gamle.join(", ")}. Kjør \`just pull\` fra helse-sas-meta og prøv igjen.`;
+  return `Disse repoene er ikke hentet fra origin etter at uka var slutt (${tid(til)}): ${gamle.join(", ")}. Kjør \`just pull\` fra sp-sas-meta og prøv igjen.`;
 }
 
 function repoer() {
   const meta = JSON.parse(readFileSync(join(META_ROOT, ".meta.yaml"), "utf8"));
-  return [["helse-sas-meta", META_ROOT], ...Object.keys(meta.projects).sort().map((n) => [n, join(META_ROOT, n)])]
+  return [["sp-sas-meta", META_ROOT], ...Object.keys(meta.projects).sort().map((n) => [n, join(META_ROOT, n)])]
     .filter(([, sti]) => existsSync(join(sti, ".git")));
 }
 

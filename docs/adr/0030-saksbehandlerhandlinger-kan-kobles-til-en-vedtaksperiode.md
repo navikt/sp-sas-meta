@@ -22,7 +22,7 @@ En `saksbehandlerhandling` kan ha `vedtaksperiodeId` i stedet for `behandlingId`
 - **Spesialist flytter handlingen når `behandling_opprettet` kommer.** Da må Spesialist lagre tilstand og tåle at meldingene kommer i en annen rekkefølge enn ventet.
 - **Speil finner behandlingen selv.** Speil har de samme dataene, men logikken hører hjemme der historikken føres, og Speil trenger ingen endring når Spesialist gjør det.
 - **Spesialist bruker tabellen `behandling`.** Den har tidspunktene, men ADR 0024 fjerner tabellen.
-- **Spleis kobler handlingen til behandlingen på `Behandling.Endring`.** Vi valgte det bort i navikt/sas-issues#457. Koblingen mellom handling og behandling hører til i Spesialist.
+- **Spleis kobler handlingen til behandlingen på `Behandling.Endring`.** Vi valgte det bort i navikt/sp-sas-issues#457. Koblingen mellom handling og behandling hører til i Spesialist.
 
 ## Konsekvenser
 

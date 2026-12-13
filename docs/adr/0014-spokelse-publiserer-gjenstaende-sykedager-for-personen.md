@@ -2,7 +2,7 @@
 
 Team-esyfo vil vite hvor mange sykedager en person har igjen, og hva maksdatoen er. Det gjelder også når siste utbetaling er i Infotrygd. I dag utleder de tallet fra `tbd.utbetaling`, og den har bare tallet slik det var ved hver utbetaling i ny løsning. Tallet blir feil så snart Infotrygd har en senere utbetaling. Personer som bare har sykepenger fra Infotrygd, får ikke noe tall i det hele tatt.
 
-Vi har bestemt at spøkelse publiserer det tallet som gjelder for personen nå, på en egen topic. Spøkelse bruker den samme beregningen som `POST /gjenstaende-sykedager` (navikt/sas-issues#132). Det gjør at topicen og oppslaget alltid gir samme svar, og at reglene for å sette sammen ny løsning og Infotrygd bare finnes ett sted.
+Vi har bestemt at spøkelse publiserer det tallet som gjelder for personen nå, på en egen topic. Spøkelse bruker den samme beregningen som `POST /gjenstaende-sykedager` (navikt/sp-sas-issues#132). Det gjør at topicen og oppslaget alltid gir samme svar, og at reglene for å sette sammen ny løsning og Infotrygd bare finnes ett sted.
 
 - Topicen er en strøm av hendelser, ikke compacted. Nøkkelen er fødselsnummer, så meldingene for én person kommer i rekkefølge. Konsumenten holder selv rede på tilstanden den trenger, og den siste meldingen for en person er den som gjelder.
 - Verdien er svaret fra oppslaget (`grunnlag`, `gjenståendeDager` og `vurdertTilOgMed`) og i tillegg `tidspunkt`.

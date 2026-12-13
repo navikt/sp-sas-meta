@@ -34,32 +34,32 @@ test('andre avvik rettes uten at samarbeidspartnere fjernes i trygdhetens-vokter
     ])
 })
 
-test('issues er unntatt for sas-issues, og andre repoinnstillinger rettes uten has_issues', () => {
+test('issues er unntatt for sp-sas-issues, og andre repoinnstillinger rettes uten has_issues', () => {
     const innstillinger = { ...forventet, repo: { ...forventet.repo, has_issues: true } }
-    assert.deepEqual(sjekkOgPlanlegg('sas-issues', innstillinger), { avvik: [], operasjoner: [], manuelle: [] })
+    assert.deepEqual(sjekkOgPlanlegg('sp-sas-issues', innstillinger), { avvik: [], operasjoner: [], manuelle: [] })
 
-    const resultat = sjekkOgPlanlegg('sas-issues', {
+    const resultat = sjekkOgPlanlegg('sp-sas-issues', {
         ...innstillinger,
         repo: { ...innstillinger.repo, has_wiki: true },
     })
     assert.deepEqual(resultat.avvik.map((a) => a.sti), ['repo.has_wiki'])
     assert.deepEqual(resultat.operasjoner.map(({ metode, sti, body }) => ({ metode, sti, body })), [
-        { metode: 'PATCH', sti: '/repos/navikt/sas-issues', body: { has_wiki: false } },
+        { metode: 'PATCH', sti: '/repos/navikt/sp-sas-issues', body: { has_wiki: false } },
     ])
 })
 
-test('has_projects er bare unntatt for navikt/sas-issues i sjekk og patch', () => {
+test('has_projects er bare unntatt for navikt/sp-sas-issues i sjekk og patch', () => {
     const innstillinger = { ...forventet, repo: { ...forventet.repo, has_projects: true } }
-    assert.deepEqual(sjekkOgPlanlegg('sas-issues', innstillinger), { avvik: [], operasjoner: [], manuelle: [] })
+    assert.deepEqual(sjekkOgPlanlegg('sp-sas-issues', innstillinger), { avvik: [], operasjoner: [], manuelle: [] })
 
-    const resultat = sjekkOgPlanlegg('sas-issues', {
+    const resultat = sjekkOgPlanlegg('sp-sas-issues', {
         ...innstillinger,
         repo: { ...innstillinger.repo, has_wiki: true },
     })
     assert.deepEqual(resultat.avvik.map((a) => a.sti), ['repo.has_wiki'])
     assert.deepEqual(resultat.operasjoner.map((o) => o.body), [{ has_wiki: false }])
 
-    for (const [owner, repo] of [['navikt', 'trygdhetens-voktere'], ['annen', 'sas-issues']]) {
+    for (const [owner, repo] of [['navikt', 'trygdhetens-voktere'], ['annen', 'sp-sas-issues']]) {
         const resultat = sjekkOgPlanlegg(repo, innstillinger, owner)
         assert.deepEqual(resultat.avvik.map((a) => a.sti), ['repo.has_projects'])
         assert.deepEqual(resultat.operasjoner.map((o) => o.body), [{ has_projects: false }])
@@ -73,9 +73,9 @@ test('unntakene gjelder bare den aktuelle innstillingen og det aktuelle repoet',
         direkteSamarbeidspartnere: { bidragsyter: 'admin' },
     }
     assert.deepEqual(sjekkOgPlanlegg('trygdhetens-voktere', innstillinger).avvik.map((a) => a.sti), ['repo.has_issues'])
-    assert.deepEqual(sjekkOgPlanlegg('sas-issues', innstillinger).avvik.map((a) => a.sti), ['direkteSamarbeidspartnere.bidragsyter'])
+    assert.deepEqual(sjekkOgPlanlegg('sp-sas-issues', innstillinger).avvik.map((a) => a.sti), ['direkteSamarbeidspartnere.bidragsyter'])
 
-    for (const [owner, repo] of [['navikt', 'helse-spesialist'], ['annen', 'sas-issues'], ['annen', 'trygdhetens-voktere']]) {
+    for (const [owner, repo] of [['navikt', 'helse-spesialist'], ['annen', 'sp-sas-issues'], ['annen', 'trygdhetens-voktere']]) {
         const resultat = sjekkOgPlanlegg(repo, innstillinger, owner)
         assert.deepEqual(resultat.avvik.map((a) => a.sti), ['repo.has_issues', 'direkteSamarbeidspartnere.bidragsyter'])
         assert.equal(resultat.operasjoner.length, 2)
@@ -83,27 +83,27 @@ test('unntakene gjelder bare den aktuelle innstillingen og det aktuelle repoet',
     }
 })
 
-test('team-sas-alle er unntatt i sas-issues, også når andre team må rettes', () => {
+test('team-sas-alle er unntatt i sp-sas-issues, også når andre team må rettes', () => {
     for (const tilgang of ['pull', 'push', 'admin']) {
         const innstillinger = { ...forventet, teams: { ...forventet.teams, 'team-sas-alle': tilgang } }
-        assert.deepEqual(sjekkOgPlanlegg('sas-issues', innstillinger), { avvik: [], operasjoner: [], manuelle: [] })
+        assert.deepEqual(sjekkOgPlanlegg('sp-sas-issues', innstillinger), { avvik: [], operasjoner: [], manuelle: [] })
 
-        const resultat = sjekkOgPlanlegg('sas-issues', {
+        const resultat = sjekkOgPlanlegg('sp-sas-issues', {
             ...innstillinger,
             teams: { ...innstillinger.teams, 'team-sas': 'pull', uvedkommende: 'push' },
         })
         assert.deepEqual(resultat.avvik.map((a) => a.sti), ['teams.team-sas', 'teams.uvedkommende'])
         assert.deepEqual(resultat.operasjoner.map(({ metode, sti, body }) => ({ metode, sti, body })), [
-            { metode: 'PUT', sti: '/orgs/navikt/teams/team-sas/repos/navikt/sas-issues', body: { permission: 'admin' } },
-            { metode: 'DELETE', sti: '/orgs/navikt/teams/uvedkommende/repos/navikt/sas-issues', body: undefined },
+            { metode: 'PUT', sti: '/orgs/navikt/teams/team-sas/repos/navikt/sp-sas-issues', body: { permission: 'admin' } },
+            { metode: 'DELETE', sti: '/orgs/navikt/teams/uvedkommende/repos/navikt/sp-sas-issues', body: undefined },
         ])
     }
-    assert.deepEqual(sjekkOgPlanlegg('sas-issues', forventet), { avvik: [], operasjoner: [], manuelle: [] })
+    assert.deepEqual(sjekkOgPlanlegg('sp-sas-issues', forventet), { avvik: [], operasjoner: [], manuelle: [] })
 })
 
 test('team-sas-alle er ikke unntatt i andre repoer eller organisasjoner', () => {
     const innstillinger = { ...forventet, teams: { ...forventet.teams, 'team-sas-alle': 'push' } }
-    for (const [owner, repo] of [['navikt', 'helse-spesialist'], ['annen', 'sas-issues']]) {
+    for (const [owner, repo] of [['navikt', 'helse-spesialist'], ['annen', 'sp-sas-issues']]) {
         const resultat = sjekkOgPlanlegg(repo, innstillinger, owner)
         assert.deepEqual(resultat.avvik.map((a) => a.sti), ['teams.team-sas-alle'])
         assert.deepEqual(resultat.operasjoner.map((o) => [o.metode, o.sti]), [
@@ -116,7 +116,7 @@ test('fasiten endres ikke av repounntak', () => {
     const original = structuredClone(forventet)
     const faktisk = { ...forventet, teams: { ...forventet.teams, 'team-sas-alle': 'push' } }
     const originalFaktisk = structuredClone(faktisk)
-    forventetForRepo(forventet, { owner: 'navikt', repo: 'sas-issues' }, faktisk)
+    forventetForRepo(forventet, { owner: 'navikt', repo: 'sp-sas-issues' }, faktisk)
     forventetForRepo(forventet, { owner: 'navikt', repo: 'trygdhetens-voktere' })
     assert.deepEqual(forventet, original)
     assert.deepEqual(faktisk, originalFaktisk)

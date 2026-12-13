@@ -15,7 +15,7 @@ const SAMTIDIGE_REPOER = 6
 const EKSAKTE_SEKSJONER = new Set(['teams', 'direkteSamarbeidspartnere', 'rulesets'])
 const REPO_UNNTAK = {
     'navikt/trygdhetens-voktere': [['direkteSamarbeidspartnere']],
-    'navikt/sas-issues': [['repo', 'has_issues'], ['repo', 'has_projects'], ['teams', 'team-sas-alle']],
+    'navikt/sp-sas-issues': [['repo', 'has_issues'], ['repo', 'has_projects'], ['teams', 'team-sas-alle']],
 }
 
 const bruk = `Sjekker og retter GitHub-innstillingene til repoene i .meta.yaml mot fasiten i scripts/github-innstillinger/fasit.json.
@@ -55,7 +55,7 @@ Bare nøklene som står i fasiten, blir sjekket. Fjern nøkler du ikke vil sjekk
 
 Unntak i både sjekk og patch:
   - navikt/trygdhetens-voktere: direkteSamarbeidspartnere
-  - navikt/sas-issues: repo.has_issues, repo.has_projects og teams.team-sas-alle
+  - navikt/sp-sas-issues: repo.has_issues, repo.has_projects og teams.team-sas-alle
 
 Dette retter ikke patch:
   - arkiverte repoer og endringer i archived
@@ -90,7 +90,7 @@ async function github(sti, { tillat404 = false, metode = 'GET', body } = {}) {
             Authorization: `Bearer ${(token ??= hentToken())}`,
             Accept: 'application/vnd.github+json',
             'X-GitHub-Api-Version': '2022-11-28',
-            'User-Agent': 'helse-sas-meta-github-innstillinger',
+            'User-Agent': 'sp-sas-meta-github-innstillinger',
         },
     })
     if (respons.status === 404 && tillat404) return { status: 404, data: null, neste: null }

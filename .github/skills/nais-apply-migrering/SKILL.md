@@ -1,6 +1,6 @@
 ---
 name: nais-apply-migrering
-description: Migrate a navikt/helse (tbd) repository from Handlebars-templated Nais manifests (VARS files, nais/deploy, the deploy.yml reusable workflow) to the new Nais deploy standard. The result is plain manifests in .nais/ with per-environment mixins, deployed with nais/setup and nais apply through the deploy-v2.yml reusable workflow from sykepenger-github-workflows. Trigger on requests like "oppgrader til nais apply", "bytt templating med mixins", "ta i bruk deploy-v2", "flytt manifestene til .nais", or "migrer bort fra VARS-filer".
+description: Migrate a navikt/helse (tbd) repository from Handlebars-templated Nais manifests (VARS files, nais/deploy, the deploy.yml reusable workflow) to the new Nais deploy standard. The result is plain manifests in .nais/ with per-environment mixins, deployed with nais/setup and nais apply through the deploy-v2.yml reusable workflow from sp-github-workflows. Trigger on requests like "oppgrader til nais apply", "bytt templating med mixins", "ta i bruk deploy-v2", "flytt manifestene til .nais", or "migrer bort fra VARS-filer".
 license: MIT
 compatibility: navikt/helse (team tbd) repositories deployed on Nais that are already converted with the sykepenger-standardisering skill but still use deploy.yml (sykepenger-standardisering now includes this migration for unconverted repos)
 metadata:
@@ -27,10 +27,10 @@ Read these when in doubt. They change over time, and the code beats the docs.
 | [Deploy pipeline](https://docs.nais.io/build/how-to/deploy-pipeline/) | Recommended `.nais/` layout and file naming. |
 | `nais/cli`: `internal/apply/render.go`, `merge.go`, `apply.go` | Exact mixin loading, merge and `--set` semantics. |
 | `nais/api`: `internal/apply/whitelist.go` | The resource kinds `nais apply` accepts. |
-| `navikt/sykepenger-github-workflows`: `.github/workflows/deploy-v2.yml` | Inputs and behavior of the reusable workflow. |
+| `navikt/sp-github-workflows`: `.github/workflows/deploy-v2.yml` | Inputs and behavior of the reusable workflow. |
 
-If the user has a local clone of `navikt/helse-sas-meta`, the workflows live in
-`github-workflows/`. Otherwise fetch them with `gh`.
+If the user has a local clone of `navikt/sp-sas-meta`, the workflows live in
+`sp-github-workflows/`. Otherwise fetch them with `gh`.
 
 ## How `nais apply` and mixins behave
 
@@ -77,20 +77,23 @@ have asked the questions from Phase 4.
 
 ### Phase 1: Read the references
 
-1. Read `deploy-v2.yml` and `deploy.yml` in `sykepenger-github-workflows`.
-2. Resolve the newest release of `sykepenger-github-workflows`:
+1. Read `deploy-v2.yml` and `deploy.yml` in `sp-github-workflows`.
+2. Resolve the newest release of `sp-github-workflows`:
 
    ```bash
-   tag=$(gh api repos/navikt/sykepenger-github-workflows/releases/latest --jq .tag_name)
-   gh api "repos/navikt/sykepenger-github-workflows/commits/$tag" --jq .sha
+   tag=$(gh api repos/navikt/sp-github-workflows/releases/latest --jq .tag_name)
+   gh api "repos/navikt/sp-github-workflows/commits/$tag" --jq .sha
    ```
 
    `deploy-v2.yml` first exists in `v1.0.2`, but `image` is required up to and including
    `v1.0.6`. If the repo pins an older version, move every
-   `navikt/sykepenger-github-workflows/...@<sha> # vX.Y.Z` reference in the repo to the newest
+   `navikt/sp-github-workflows/...@<sha> # vX.Y.Z` reference in the repo to the newest
    release, so the repo stays on a single version. If the repo is already on `v1.0.2` or newer,
    keep its pinned SHA, unless it needs a deploy without `image` and the pinned version still
    has `required: true` on `image`. Check `deploy-v2.yml` at the SHA you end up with.
+3. The repo was called `sykepenger-github-workflows` before. Rewrite every
+   `navikt/sykepenger-github-workflows/` reference in the repo to `navikt/sp-github-workflows/`,
+   because GitHub does not redirect calls to workflows in a renamed repo.
 
 ### Phase 2: Survey the target repository
 
@@ -218,7 +221,7 @@ environment**:
   deploy-dev:
     name: Deploy til dev
     needs: bygg-image
-    uses: navikt/sykepenger-github-workflows/.github/workflows/deploy-v2.yml@<sha> # vX.Y.Z
+    uses: navikt/sp-github-workflows/.github/workflows/deploy-v2.yml@<sha> # vX.Y.Z
     with:
       manifest: .nais/<navn>.yaml
       environment: dev-gcp
@@ -245,7 +248,7 @@ environment**:
   ```yaml
     deploy-dev:
       name: Deploy til dev
-      uses: navikt/sykepenger-github-workflows/.github/workflows/deploy-v2.yml@<sha> # vX.Y.Z
+      uses: navikt/sp-github-workflows/.github/workflows/deploy-v2.yml@<sha> # vX.Y.Z
       with:
         manifest: .nais/<ressurs>.yaml
         environment: dev-gcp
@@ -300,7 +303,7 @@ Summarize:
 - Files added, moved and deleted.
 - Lists split between base and mixins, and lists moved entirely into mixins.
 - Every remaining diff against the baseline, and why it is acceptable.
-- The `sykepenger-github-workflows` version bump, if any.
+- The `sp-github-workflows` version bump, if any.
 - Anything unresolved or needing a human decision.
 
 ## Boundaries
@@ -310,7 +313,7 @@ Summarize:
 - Render the baseline before changing anything, and diff against it afterwards.
 - Keep only content shared by all environments in the base.
 - Give each workload its own deploy-v2 job per environment.
-- Keep all `sykepenger-github-workflows` references in the repo on one pinned SHA with a
+- Keep all `sp-github-workflows` references in the repo on one pinned SHA with a
   `# vX.Y.Z` comment.
 
 ### ⚠️ Ask first

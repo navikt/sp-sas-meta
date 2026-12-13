@@ -1,6 +1,6 @@
 ---
 name: to-tickets
-description: "Break a plan, spec, or the current conversation into a set of tracer-bullet tickets, each declaring its blocking edges, published as GitHub issues in navikt/sas-issues."
+description: "Break a plan, spec, or the current conversation into a set of tracer-bullet tickets, each declaring its blocking edges, published as GitHub issues in navikt/sp-sas-issues."
 disable-model-invocation: true
 ---
 
@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Break a plan, spec, or conversation into a set of **tickets**: tracer-bullet vertical slices, each declaring the tickets that **block** it.
 
-Tickets are published as GitHub issues in `navikt/sas-issues`, even when the work concerns one of the app repos checked out underneath sas-meta. Read `docs/agents/issue-tracker.md` for the `gh` commands, labels and blocking edges. Always pass `-R navikt/sas-issues`.
+Tickets are published as GitHub issues in `navikt/sp-sas-issues`, even when the work concerns one of the app repos checked out underneath sas-meta. Read `docs/agents/issue-tracker.md` for the `gh` commands, labels and blocking edges. Always pass `-R navikt/sp-sas-issues`.
 
 Write the tickets in Norwegian bokmål and follow the klarspråk principles (see the `klarsprak` skill). Use the Norwegian headings and labels from the template below. Keep code identifiers, state names and API fields unchanged.
 
@@ -43,7 +43,7 @@ Break the work into **tracer bullet** tickets.
 
 Give each ticket its **blocking edges**: the other tickets that must complete before it can start. A ticket with no blockers can start immediately.
 
-When a ticket depends on a decision or question the conversation left open, draft an **avklaring** for it: its own issue that blocks every ticket waiting on the answer. One avklaring per question, shared by all the tickets it gates. Give it one type: `teknisk`, `design`, `juridisk` or `fag`, after who has to answer. Never draft an avklaring for a question you can answer from the spec, the code or the ADRs. Before drafting, look for an open avklaring that already asks the same question (`gh issue list -R navikt/sas-issues --search "label:avklaring:teknisk,avklaring:design,avklaring:juridisk,avklaring:fag" --state open`) and reuse it as a blocker.
+When a ticket depends on a decision or question the conversation left open, draft an **avklaring** for it: its own issue that blocks every ticket waiting on the answer. One avklaring per question, shared by all the tickets it gates. Give it one type: `teknisk`, `design`, `juridisk` or `fag`, after who has to answer. Never draft an avklaring for a question you can answer from the spec, the code or the ADRs. Before drafting, look for an open avklaring that already asks the same question (`gh issue list -R navikt/sp-sas-issues --search "label:avklaring:teknisk,avklaring:design,avklaring:juridisk,avklaring:fag" --state open`) and reuse it as a blocker.
 
 **Wide refactors are the exception to vertical slicing.** A **wide refactor** is one mechanical change (rename a column, retype a shared symbol) whose **blast radius** fans across the whole codebase, so a single edit breaks thousands of call sites at once and no vertical slice can land green. Don't force it into a tracer bullet; sequence it as **expand–contract**. First expand: add the new form beside the old so nothing breaks. Then migrate the call sites over in batches sized by blast radius (per package, per directory, per app repo), each batch its own ticket blocked by the expand, keeping CI green batch to batch because the old form still exists. Finally contract: delete the old form once no caller remains, in a ticket blocked by every migrate batch. When even the batches can't stay green alone, keep the sequence but let them share an integration branch that all block a final integrate-and-verify ticket; green is promised only there.
 
@@ -66,9 +66,9 @@ Ask the user:
 
 Iterate until the user approves the breakdown.
 
-### 5. Publish the tickets to navikt/sas-issues
+### 5. Publish the tickets to navikt/sp-sas-issues
 
-Create one GitHub issue per ticket in `navikt/sas-issues`, in dependency order (blockers first), so you can reference real issue numbers in the blocking edges. Use the issue template below: one ticket per issue, never a single combined issue.
+Create one GitHub issue per ticket in `navikt/sp-sas-issues`, in dependency order (blockers first), so you can reference real issue numbers in the blocking edges. Use the issue template below: one ticket per issue, never a single combined issue.
 
 When the tickets come from a spec, label every issue with:
 
@@ -79,9 +79,9 @@ Make every ticket a sub-issue of the spec issue (`--parent <spec>`). Create the 
 
 Record blocking edges as native issue dependencies (`--blocked-by`), and list them in the body as well.
 
-When the epic has a rollout ticket (a title like «Rulle ut …», «Skru på …» or «… i prod») and no `**Fase:**` lines, sas-epics places each ticket in the phase of the first rollout it reaches through native blocking edges. Make every new ticket reach the rollout it belongs to: add the leaves of the new chain as blockers of the rollout (`gh issue edit <rollout> -R navikt/sas-issues --add-blocked-by <n>,<n>`), list them in its body, and update its rollout order when the new tickets change it.
+When the epic has a rollout ticket (a title like «Rulle ut …», «Skru på …» or «… i prod») and no `**Fase:**` lines, sas-epics places each ticket in the phase of the first rollout it reaches through native blocking edges. Make every new ticket reach the rollout it belongs to: add the leaves of the new chain as blockers of the rollout (`gh issue edit <rollout> -R navikt/sp-sas-issues --add-blocked-by <n>,<n>`), list them in its body, and update its rollout order when the new tickets change it.
 
-If tickets for the same epic already exist (`gh issue list -R navikt/sas-issues --label "epic:<spec-slug>" --state all`), read them first. Update existing issues instead of creating duplicates.
+If tickets for the same epic already exist (`gh issue list -R navikt/sp-sas-issues --label "epic:<spec-slug>" --state all`), read them first. Update existing issues instead of creating duplicates.
 
 Work the **frontier**: any ticket whose blockers are all closed. For a purely linear chain that means top to bottom.
 

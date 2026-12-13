@@ -1,9 +1,9 @@
 {
   "contractVersion": "1",
-  "name": "helse-sas-meta",
+  "name": "sp-sas-meta",
   "description": "Skills for sykepengeområdet",
   "owner": {
-    "repo": "navikt/helse-sas-meta",
+    "repo": "navikt/sp-sas-meta",
     "team": "tbd"
   },
   "clients": {

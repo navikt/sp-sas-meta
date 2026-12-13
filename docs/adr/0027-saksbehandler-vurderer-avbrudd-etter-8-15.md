@@ -34,7 +34,7 @@ Behovet `Avslagsdager` får derfor sitt eget vindu, fra starten av den første p
 
 Spleis bruker bare avslagsdagene i perioden som beregnes. Avslagsdager i en AUU eller i en tidligere periode endrer ikke beregningen. Et avslag på en dag i arbeidsgiverperioden til perioden som beregnes, gir en avvist dag, som før.
 
-Presiseringen om at vinduet tar med alle periodene med samme skjæringstidspunkt, ikke bare mursteinsperiodene, og om hvilke avslagsdager Spleis bruker, ble gjort 8. desember 2026 (navikt/sas-issues#579).
+Presiseringen om at vinduet tar med alle periodene med samme skjæringstidspunkt, ikke bare mursteinsperiodene, og om hvilke avslagsdager Spleis bruker, ble gjort 8. desember 2026 (navikt/sp-sas-issues#579).
 
 ## Kjent hull
 
@@ -58,4 +58,4 @@ Opphold før et nytt skjæringstidspunkt kommer ikke med. Et eksempel er en selv
 - Behovet vokser med sykefraværstilfellet, fordi det tar med perioder som er beregnet før.
 - Saksbehandler må vite at hen skal vurdere § 8-15 og § 8-47 når det er opphold, også om sykefraværet er lovlig dokumentert. Det krever rutiner og opplæring, ikke kode.
 - Tekstene i Speil og varselet må si at oppholdet kan gi avbrudd. Tekstene skrives og godkjennes av de samme som i ADR 0023.
-- Det henger sammen med alternativ F i navikt/sas-issues#486: Spesialist avgjør sperren og varselet ut fra oppholdene i hele sykefraværstilfellet, ikke ut fra grunnlaget for ett behov.
+- Det henger sammen med alternativ F i navikt/sp-sas-issues#486: Spesialist avgjør sperren og varselet ut fra oppholdene i hele sykefraværstilfellet, ikke ut fra grunnlaget for ett behov.

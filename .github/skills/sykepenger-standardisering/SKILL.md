@@ -33,7 +33,7 @@ Never guess — read these when in doubt. They are the source of truth, and they
 | `navikt/helse-sparkel-norg` | Authoritative example of a **single-module** project. |
 | `nais-apply-migrering` skill | Mixin semantics, base/mixin design, baseline rendering and diffing. |
 
-If the user has a local clone of the `navikt/helse-sas-meta` meta repo, these live as sibling
+If the user has a local clone of the `navikt/sp-sas-meta` meta repo, these live as sibling
 directories in it (`sp-gradle-plugins/`, `sp-github-workflows/`, `sp-forsikring/`, `sparkel-norg/`)
 and should be read from disk. Otherwise fetch them with `gh`.
 

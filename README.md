@@ -36,10 +36,20 @@ Har du den gamle versjonen av meta (fra npm/pnpm), må du avinstallere den førs
 
 Så bruker man meta for å hente alle repoene:
 ```
-meta git clone git@github.com:navikt/helse-sas-meta.git
+meta git clone git@github.com:navikt/sp-sas-meta.git
 ```
 
-Kommandoen over vil opprette en mappe kalt `helse-sas-meta`, med alle prosjektene våre (det vil si; alle som er listet i `.meta.yaml`) inni seg.
+Kommandoen over vil opprette en mappe kalt `sp-sas-meta`, med alle prosjektene våre (det vil si; alle som er listet i `.meta.yaml`) inni seg.
+
+Repoet het tidligere `helse-sas-meta`. Har du en klone fra før omdøpingen, gir du mappen nytt navn og peker `origin` på det nye repoet:
+
+```shell
+mv helse-sas-meta sp-sas-meta
+cd sp-sas-meta
+git remote set-url origin git@github.com:navikt/sp-sas-meta.git
+```
+
+Bruker du cplt, setter du innstillingene for sandkassen på nytt fra den nye mappen (se under).
 
 Deretter kan man bruke git som normalt for hvert repo.
 
@@ -47,13 +57,13 @@ Se [meta](https://github.com/gitkb/meta) for flere kommandoer.
 
 ### Tickets i sp-sas-issues og cplt-sandkassen
 
-Tickets ligger som issues i [navikt/sp-sas-issues](https://github.com/navikt/sp-sas-issues/issues), og repoet blir sjekket ut i `./sp-sas-issues` sammen med de andre. Kjører du Copilot i [cplt](https://github.com/navikt/cplt)-sandkassen, kan agenten i utgangspunktet bare skrive til `helse-sas-meta`. Da stopper sandkassen for eksempel `gh issue create` og `gh label create` mot `navikt/sp-sas-issues`. Gi agenten tilgang ved å kjøre dette én gang, utenfor sandkassen, fra `helse-sas-meta`:
+Tickets ligger som issues i [navikt/sp-sas-issues](https://github.com/navikt/sp-sas-issues/issues), og repoet blir sjekket ut i `./sp-sas-issues` sammen med de andre. Kjører du Copilot i [cplt](https://github.com/navikt/cplt)-sandkassen, kan agenten i utgangspunktet bare skrive til `sp-sas-meta`. Da stopper sandkassen for eksempel `gh issue create` og `gh label create` mot `navikt/sp-sas-issues`. Gi agenten tilgang ved å kjøre dette én gang, utenfor sandkassen, fra `sp-sas-meta`:
 
 ```shell
 cplt config set --local sandbox.repo_dirs sp-sas-issues
 ```
 
-Innstillingen lagres bare hos deg, i `~/.config/cplt/local/`, og ikke i repoet. Den gjelder fra neste gang du starter cplt.
+Innstillingen lagres bare hos deg, i `~/.config/cplt/local/`, og ikke i repoet. Den gjelder fra neste gang du starter cplt. Den er knyttet til stien til mappen, så har du flyttet `helse-sas-meta` til `sp-sas-meta`, kjører du kommandoen på nytt fra `sp-sas-meta`.
 
 Har repoet byttet navn siden du satte innstillingen, flytter du mappen med `scripts/flytt-omdopte-mapper.sh` og kjører kommandoen over på nytt.
 
@@ -81,7 +91,7 @@ og så besøke https://just.systems/man/en/ om du har lyst til å skjønne `just
 
 ### Oppgradere Gradle, Kotlin og Java
 
-Dette gjøres ikke herfra. Dependabot oppdaterer Gradle-wrapperen i hvert repo. Kotlin- og JVM-versjonen settes i [sykepenger-gradle-plugins](gradle-plugins), som alle Gradle-repoene bruker. Der holder Dependabot Kotlin oppdatert, og en ny JVM-versjon endres ett sted i pluginene.
+Dette gjøres ikke herfra. Dependabot oppdaterer Gradle-wrapperen i hvert repo. Kotlin- og JVM-versjonen settes i [sp-gradle-plugins](sp-gradle-plugins), som alle Gradle-repoene bruker. Der holder Dependabot Kotlin oppdatert, og en ny JVM-versjon endres ett sted i pluginene.
 
 ### Sette opp IntelliJ i alle repoene
 
@@ -125,7 +135,7 @@ Lukk prosjektet i IntelliJ før du kjører kommandoen. Ellers kan IntelliJ skriv
 ```
 just idea-ordbok
 ```
-IntelliJ kjenner bare engelsk og markerer norske ord som skrivefeil, for eksempel «Typo: In word 'Lagret'». Kommandoen laster ned den norske ordboka (bokmål) fra [LibreOffice](https://github.com/LibreOffice/dictionaries/tree/master/no) til `~/.cache/helse-sas-meta/ordbok` og legger den til under **Settings → Editor → Natural Languages → Spelling** i hvert repo. Ord fra domenet som ikke står i ordboka, legger du til med **Save to dictionary** (⌥⏎).
+IntelliJ kjenner bare engelsk og markerer norske ord som skrivefeil, for eksempel «Typo: In word 'Lagret'». Kommandoen laster ned den norske ordboka (bokmål) fra [LibreOffice](https://github.com/LibreOffice/dictionaries/tree/master/no) til `~/.cache/sp-sas-meta/ordbok` og legger den til under **Settings → Editor → Natural Languages → Spelling** i hvert repo. Ord fra domenet som ikke står i ordboka, legger du til med **Save to dictionary** (⌥⏎).
 
 Innstillingen ligger i `.idea/workspace.xml`, som IntelliJ skriver over når prosjektet lukkes. Lukk derfor prosjektet før du kjører kommandoen.
 

@@ -4,7 +4,7 @@ Alle repoer som nevnes i specer, tickets og ADR-er, er sjekket ut i `./<repo>` u
 
 ## Issuenumre
 
-Repoene i `.meta.yaml`, både sas-meta og app-repoene, bruker `navikt/sas-issues` som issue-tracker. Skriv issuenumrene våre alltid som `navikt/sas-issues#481`: i svar til brukeren, i commit-meldinger og i PR-er. Når du gjengir, siterer eller oppsummerer issuer, gjør du om hver `#481` fra issueteksten til `navikt/sas-issues#481`.
+Repoene i `.meta.yaml`, både sas-meta og app-repoene, bruker `navikt/sp-sas-issues` som issue-tracker. Skriv issuenumrene våre alltid som `navikt/sp-sas-issues#481`: i svar til brukeren, i commit-meldinger og i PR-er. Når du gjengir, siterer eller oppsummerer issuer, gjør du om hver `#481` fra issueteksten til `navikt/sp-sas-issues#481`.
 
 Issuer i andre repoer lenker du som vanlig, for eksempel `navikt/nais#123`.
 
@@ -18,7 +18,7 @@ Når du skriver, endrer eller gjennomgår kode som bruker `sykepenger-libs/loggi
 
 ## Språk i domenedokumentasjon
 
-Skriv `GLOSSARY.md`, ADR-er i `docs/adr/` og specer og tickets i `navikt/sas-issues` på norsk bokmål. Følg klarspråk-prinsippene.
+Skriv `GLOSSARY.md`, ADR-er i `docs/adr/` og specer og tickets i `navikt/sp-sas-issues` på norsk bokmål. Følg klarspråk-prinsippene.
 
 ## Commits
 
@@ -39,9 +39,9 @@ Skriv lærdom som skal gjelde senere økter, inn i repoet: konvensjoner i `AGENT
 Disse skillene er hentet fra [mattpocock/skills](https://github.com/mattpocock/skills) og er i bruk i sas-meta. De startes eksplisitt av brukeren:
 
 - [grill-with-docs](.github/skills/grill-with-docs/SKILL.md): grundig utspørring av en plan eller et design som samtidig oppdaterer `GLOSSARY.md` og ADR-er. Starter med [tverrfaglig-oppstart](.github/skills/tverrfaglig-oppstart/SKILL.md), bruker [grilling](.github/skills/grilling/SKILL.md) og [domain-modeling](.github/skills/domain-modeling/SKILL.md), og avslutter med [after-grilling](.github/skills/after-grilling/SKILL.md). De to sjekkpunktene er våre egne.
-- [to-spec](.github/skills/to-spec/SKILL.md): gjør samtalen om til en spec. Specen blir et issue i [`navikt/sas-issues`](https://github.com/navikt/sas-issues/issues) med labelene `spec-issue` og `epic:<spec>`.
-- [to-tickets](.github/skills/to-tickets/SKILL.md): deler en plan, en spec eller samtalen opp i vertikale tickets med avhengigheter. Hver ticket blir et eget issue i [`navikt/sas-issues`](https://github.com/navikt/sas-issues/issues) med labelene `spec-ticket` og `epic:<spec>`, og et sub-issue av specen.
-- [implement](.github/skills/implement/SKILL.md): implementerer en spec eller en ticket fra `navikt/sas-issues` i app-repoet ticketen gjelder. Bruker [tdd](.github/skills/tdd/SKILL.md) og avslutter med [code-review](.github/skills/code-review/SKILL.md).
+- [to-spec](.github/skills/to-spec/SKILL.md): gjør samtalen om til en spec. Specen blir et issue i [`navikt/sp-sas-issues`](https://github.com/navikt/sp-sas-issues/issues) med labelene `spec-issue` og `epic:<spec>`.
+- [to-tickets](.github/skills/to-tickets/SKILL.md): deler en plan, en spec eller samtalen opp i vertikale tickets med avhengigheter. Hver ticket blir et eget issue i [`navikt/sp-sas-issues`](https://github.com/navikt/sp-sas-issues/issues) med labelene `spec-ticket` og `epic:<spec>`, og et sub-issue av specen.
+- [implement](.github/skills/implement/SKILL.md): implementerer en spec eller en ticket fra `navikt/sp-sas-issues` i app-repoet ticketen gjelder. Bruker [tdd](.github/skills/tdd/SKILL.md) og avslutter med [code-review](.github/skills/code-review/SKILL.md).
 - [code-review](.github/skills/code-review/SKILL.md): gjennomgår endringene i et app-repo siden et fast punkt, både mot kodestandardene og mot specen eller ticketen. Kan også startes av agenten når du ber om en gjennomgang.
 - [retro](.github/skills/retro/SKILL.md): retrospektiv etter en økt. Foreslår forbedringer i agentens miljø, for eksempel navigasjon, automatiske sjekker og kodestandarder. Bruker [writing-for-agents](.github/skills/writing-for-agents/SKILL.md).
 
@@ -51,7 +51,7 @@ Disse skillene er hentet fra [mattpocock/skills](https://github.com/mattpocock/s
 
 ### Issue tracker
 
-Specer og tickets er GitHub-issues i `navikt/sas-issues`, som er eneste kilde til innhold, status og avhengigheter. En spec har labelene `spec-issue` og `epic:<spec-slug>`, og ticketene fra den har `spec-ticket` og `epic:<spec-slug>` og er sub-issues av specen. Se `docs/agents/issue-tracker.md`, og [Issuenumre](#issuenumre) for hvordan du skriver issuenumre.
+Specer og tickets er GitHub-issues i `navikt/sp-sas-issues`, som er eneste kilde til innhold, status og avhengigheter. En spec har labelene `spec-issue` og `epic:<spec-slug>`, og ticketene fra den har `spec-ticket` og `epic:<spec-slug>` og er sub-issues av specen. Se `docs/agents/issue-tracker.md`, og [Issuenumre](#issuenumre) for hvordan du skriver issuenumre.
 
 ### Faser
 

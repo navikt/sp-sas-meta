@@ -6,7 +6,7 @@ status: akseptert
 
 **Forfattere:** Preben Aandahl (@paandahl), Martin Remøy Solheim (@MartinMekk)
 
-Spøkelse har hatt sin egen kopi av vedtakene fra Spleis, lest fra `tbd.utbetaling` og `tbd.vedtak` og fra gamle tabeller. Fra oktober 2022 til navikt/sas-issues#503 kunne konsumentene hoppe over meldinger (navikt/sas-issues#465), og vi vet ikke hvor mye som er tapt. Topicene har bare 365 dagers historikk, så eldre tap kan ikke spilles inn på nytt.
+Spøkelse har hatt sin egen kopi av vedtakene fra Spleis, lest fra `tbd.utbetaling` og `tbd.vedtak` og fra gamle tabeller. Fra oktober 2022 til navikt/sp-sas-issues#503 kunne konsumentene hoppe over meldinger (navikt/sp-sas-issues#465), og vi vet ikke hvor mye som er tapt. Topicene har bare 365 dagers historikk, så eldre tap kan ikke spilles inn på nytt.
 
 Vi har bestemt at spøkelse slutter å bruke kopien og henter vedtakene fra et nytt endepunkt i spleis-api for hvert oppslag. Spleis har alle dataene og sletter ikke personer. Da er det ikke noe tap å rette opp, og det kan ikke oppstå nye. Endepunktet tar imot en liste med fødselsnumre og gir bare vedtak som gjelder, både med og uten utbetaling. Annulleringer og revurderinger er allerede trukket fra i Spleis. Alle endepunktene i spøkelse går over samtidig, og samtidig slutter spøkelse å skrive til databasen. Databasen og dataene beholdes til vi vet hva vi trenger.
 

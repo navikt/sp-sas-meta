@@ -10,7 +10,7 @@ const BIN_MAPPE = dirname(fileURLToPath(import.meta.url))
 const META_MAPPE = join(BIN_MAPPE, '..', '..')
 const META_FIL = join(META_MAPPE, '.meta.yaml')
 const REGISTER_FIL = join(BIN_MAPPE, 'databaser.json')
-const ORDBOK_MAPPE = join(process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'helse-sas-meta', 'ordbok')
+const ORDBOK_MAPPE = join(process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'sp-sas-meta', 'ordbok')
 const ORDBOK_URL = 'https://raw.githubusercontent.com/LibreOffice/dictionaries/master/no'
 
 const HOPP_OVER = new Set(['.git', '.gradle', '.idea', '.kotlin', 'build', 'out', 'node_modules', 'dbt_packages'])
