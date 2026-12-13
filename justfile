@@ -102,6 +102,11 @@ build:
 check-pnpm *repoer:
     @{{ justfile_directory() }}/scripts/sjekk-pnpm-prosjekter.sh {{ repoer }}
 
+# installerer pre-commit-hookene (install-precommit-hooks) i alle pnpm-prosjektene, eller bare dem i repoene du nevner
+[group('Verktøy')]
+install-pnpm-hooks *repoer:
+    @{{ justfile_directory() }}/scripts/installer-pnpm-hooks.sh {{ repoer }}
+
 # lager oversikten over hvem som bruker hvilke biblioteker fra sp-libs og tbd-libs på nytt, i docs/biblioteksbruk-*.md
 [group('Verktøy')]
 biblioteksbruk:
