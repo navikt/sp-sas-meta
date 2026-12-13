@@ -2,7 +2,6 @@
   "projects": {
     "behovsakkumulator": "git@github.com:navikt/helse-behovsakkumulator.git",
     "dataprodukter": "git@github.com:navikt/helse-dataprodukter.git",
-    "github-workflows": "git@github.com:navikt/sykepenger-github-workflows.git",
     "gjenstaende": "git@github.com:navikt/sykepenger-gjenstaende.git",
     "helse": "git@github.com:navikt/helse.git",
     "libs": "git@github.com:navikt/sykepenger-libs.git",
@@ -18,6 +17,7 @@
     "sp-dbt": "git@github.com:navikt/sp-dbt.git",
     "sp-forsikring": "git@github.com:navikt/helse-sp-forsikring.git",
     "sp-forsikring-statistikk": "git@github.com:navikt/helse-sp-forsikring-statistikk.git",
+    "sp-github-workflows": "git@github.com:navikt/sp-github-workflows.git",
     "sp-gradle-plugins": "git@github.com:navikt/sp-gradle-plugins.git",
     "sp-medlemskap": "git@github.com:navikt/helse-sp-medlemskap.git",
     "sp-rettighetskategori": "git@github.com:navikt/sp-rettighetskategori.git",
