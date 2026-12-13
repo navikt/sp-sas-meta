@@ -29,12 +29,12 @@ Never guess — read these when in doubt. They are the source of truth, and they
 | `navikt/sp-gradle-plugins` | The Gradle plugins. Read the plugin sources to know what they already provide, and its README for how they derive names. |
 | `navikt/sp-github-workflows` | The reusable workflows and their inputs. |
 | ADR 33 in sas-meta (`docs/adr/0033-navnestandard-pa-repoer-images-og-applikasjoner.md`) | The naming standard for repos, `rootProject.name`, modules, images and artifacts. |
-| `navikt/helse-sp-forsikring` | Authoritative example of a **multimodule** project. |
-| `navikt/helse-sparkel-norg` | Authoritative example of a **single-module** project. |
+| `navikt/sp-forsikring` | Authoritative example of a **multimodule** project. |
+| `navikt/sp-sparkel-norg` | Authoritative example of a **single-module** project. |
 | `nais-apply-migrering` skill | Mixin semantics, base/mixin design, baseline rendering and diffing. |
 
 If the user has a local clone of the `navikt/sp-sas-meta` meta repo, these live as sibling
-directories in it (`sp-gradle-plugins/`, `sp-github-workflows/`, `sp-forsikring/`, `sparkel-norg/`)
+directories in it (`sp-gradle-plugins/`, `sp-github-workflows/`, `sp-forsikring/`, `sp-sparkel-norg/`)
 and should be read from disk. Otherwise fetch them with `gh`.
 
 ## Workflow

@@ -22,7 +22,7 @@ cd "$ROOT"
 # katalog|bibliotekprosjekt|maven-group
 PROSJEKTER=(
     "tbd-libs|tbd-libs|com.github.navikt.tbd-libs"
-    "libs|sykepenger-libs|no.nav.sykepenger.libs"
+    "sp-libs|sp-libs|no.nav.sykepenger.libs"
 )
 
 # Søker gjennom treet bare én gang. Hvert søk tar omtrent et sekund.
@@ -75,7 +75,9 @@ samle_bruk() {
             gsub(/[^A-Za-z]/, "", k)
             return k
         }
+        # Publiserte artefakter heter <repo>-<modul> (ADR 33), mens rapporten bruker modulnavnet.
         function ut(type, modul, artefakt, konf) {
+            if (type == "ekstern") sub("^" escape_regex(prosjekt) "-", "", artefakt)
             printf "%s\t%s\t%s\t%s\n", type, modul, artefakt, konf
         }
         BEGIN {

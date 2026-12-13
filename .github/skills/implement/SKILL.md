@@ -22,7 +22,7 @@ Once done, call the Skill tool with "code-review" to review the work. Fix every 
 
 Commit your work to the current branch of the app repo by calling the Skill tool with "gitmoji-commit", with the people from the start as co-authors.
 
-Then ask the user to confirm that the commits are pushed to `main`, and wait for the answer. The issue stays open until the user confirms. Verify the push from the app repo over HTTPS, since the sandbox blocks the SSH remote, `gh api` against app repos and `git cherry`. The folder name can differ from the GitHub repo (`spock` is `navikt/helse-spock`), so take the URL from the remote:
+Then ask the user to confirm that the commits are pushed to `main`, and wait for the answer. The issue stays open until the user confirms. Verify the push from the app repo over HTTPS, since the sandbox blocks the SSH remote, `gh api` against app repos and `git cherry`. Take the URL from the remote:
 
 ```sh
 git fetch -q "$(git remote get-url origin | sed -E 's#^git@[^:]+:#https://github.com/#; s#^ssh://git@[^/]+/#https://github.com/#')" main

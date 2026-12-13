@@ -50,11 +50,11 @@ Kommandoer:
                                   Miljøet er dev hvis det ikke er gitt. I dev brukes en standardbegrunnelse hvis --reason ikke er gitt.
 
 Uten repo-argumenter gjelder sql, navnekonvensjoner og ordbok alle repoene i .meta.yaml som er klonet.
-<repo> er navnet i .meta.yaml (f.eks. spesialist) eller en sti til et repo.
+<repo> er navnet i .meta.yaml (f.eks. sp-spesialist) eller en sti til et repo.
 
 Eksempler:
   node scripts/idea-oppsett/index.mjs sql
-  node scripts/idea-oppsett/index.mjs navnekonvensjoner spleis spenn
+  node scripts/idea-oppsett/index.mjs navnekonvensjoner sp-spleis sp-spenn
   node scripts/idea-oppsett/index.mjs proxy spenn prod --reason 'Undersøker feil i avstemming'
 
 Flyway-mapper:

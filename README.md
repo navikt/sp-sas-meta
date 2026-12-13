@@ -139,7 +139,7 @@ IntelliJ kjenner bare engelsk og markerer norske ord som skrivefeil, for eksempe
 
 Innstillingen ligger i `.idea/workspace.xml`, som IntelliJ skriver over når prosjektet lukkes. Lukk derfor prosjektet før du kjører kommandoen.
 
-Alle kommandoene kan begrenses til enkelte repoer, for eksempel `just idea-sql spenn spleis`. Se `node scripts/idea-oppsett/index.mjs --help`. Testene kjøres med `node --test scripts/idea-oppsett/index.test.mjs`.
+Alle kommandoene kan begrenses til enkelte repoer, for eksempel `just idea-sql sp-spenn sp-spleis`. Se `node scripts/idea-oppsett/index.mjs --help`. Testene kjøres med `node --test scripts/idea-oppsett/index.test.mjs`.
 
 ## Henvendelser
 Spørsmål knyttet til koden eller prosjektet kan stilles som issues her på GitHub.

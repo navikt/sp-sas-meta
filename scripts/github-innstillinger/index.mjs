@@ -32,7 +32,7 @@ Kommandoer:
                                Etterpå sjekkes repoene på nytt. Med --force rettes avvikene uten at du blir spurt.
 
 Uten repo-argumenter gjelder sjekk og patch alle repoene i .meta.yaml.
-<repo> er enten navnet i .meta.yaml (f.eks. spesialist) eller owner/repo (f.eks. navikt/helse-spesialist).
+<repo> er enten navnet i .meta.yaml (f.eks. spesialist) eller owner/repo (f.eks. navikt/sp-spesialist).
 
 Eksempler:
   node scripts/github-innstillinger/index.mjs hent spesialist

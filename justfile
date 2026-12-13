@@ -102,7 +102,7 @@ build:
 check-pnpm *repoer:
     @{{ justfile_directory() }}/scripts/sjekk-pnpm-prosjekter.sh {{ repoer }}
 
-# lager oversikten over hvem som bruker hvilke biblioteker fra libs og tbd-libs på nytt, i docs/biblioteksbruk-*.md
+# lager oversikten over hvem som bruker hvilke biblioteker fra sp-libs og tbd-libs på nytt, i docs/biblioteksbruk-*.md
 [group('Verktøy')]
 biblioteksbruk:
     @{{ justfile_directory() }}/scripts/generer-biblioteksbruk.sh

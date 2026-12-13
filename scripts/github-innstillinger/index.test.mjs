@@ -75,7 +75,7 @@ test('unntakene gjelder bare den aktuelle innstillingen og det aktuelle repoet',
     assert.deepEqual(sjekkOgPlanlegg('trygdhetens-voktere', innstillinger).avvik.map((a) => a.sti), ['repo.has_issues'])
     assert.deepEqual(sjekkOgPlanlegg('sp-sas-issues', innstillinger).avvik.map((a) => a.sti), ['direkteSamarbeidspartnere.bidragsyter'])
 
-    for (const [owner, repo] of [['navikt', 'helse-spesialist'], ['annen', 'sp-sas-issues'], ['annen', 'trygdhetens-voktere']]) {
+    for (const [owner, repo] of [['navikt', 'sp-spesialist'], ['annen', 'sp-sas-issues'], ['annen', 'trygdhetens-voktere']]) {
         const resultat = sjekkOgPlanlegg(repo, innstillinger, owner)
         assert.deepEqual(resultat.avvik.map((a) => a.sti), ['repo.has_issues', 'direkteSamarbeidspartnere.bidragsyter'])
         assert.equal(resultat.operasjoner.length, 2)
@@ -103,7 +103,7 @@ test('team-sas-alle er unntatt i sp-sas-issues, også når andre team må rettes
 
 test('team-sas-alle er ikke unntatt i andre repoer eller organisasjoner', () => {
     const innstillinger = { ...forventet, teams: { ...forventet.teams, 'team-sas-alle': 'push' } }
-    for (const [owner, repo] of [['navikt', 'helse-spesialist'], ['annen', 'sp-sas-issues']]) {
+    for (const [owner, repo] of [['navikt', 'sp-spesialist'], ['annen', 'sp-sas-issues']]) {
         const resultat = sjekkOgPlanlegg(repo, innstillinger, owner)
         assert.deepEqual(resultat.avvik.map((a) => a.sti), ['teams.team-sas-alle'])
         assert.deepEqual(resultat.operasjoner.map((o) => [o.metode, o.sti]), [

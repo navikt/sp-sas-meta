@@ -14,7 +14,7 @@ Lovteksten og rundskrivet til kapittel 8 ligger i `docs/`. Når noen viser til e
 
 ## Logging
 
-Når du skriver, endrer eller gjennomgår kode som bruker `sykepenger-libs/logging`, les og følg [skillen for sykepenger-logging](.github/skills/sykepenger-logging/SKILL.md).
+Når du skriver, endrer eller gjennomgår kode som bruker `sp-libs/logging`, les og følg [skillen for sykepenger-logging](.github/skills/sykepenger-logging/SKILL.md).
 
 ## Språk i domenedokumentasjon
 

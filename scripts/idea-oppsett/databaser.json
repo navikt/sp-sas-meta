@@ -1,6 +1,6 @@
 {
   "dataprodukt-forstegangsbehandling": {
-    "repo": "dataprodukter",
+    "repo": "sp-dataprodukter",
     "team": "tbd",
     "databaser": {
       "dev-gcp": "forstegangsbehandling",
@@ -13,7 +13,7 @@
     }
   },
   "helse-spleis": {
-    "repo": "spleis",
+    "repo": "sp-spleis",
     "team": "tbd",
     "databaser": {
       "dev-gcp": "spleis",
@@ -117,7 +117,7 @@
     }
   },
   "spaghet": {
-    "repo": "spaghet",
+    "repo": "sp-spaghet",
     "team": "tbd",
     "databaser": {
       "dev-gcp": "spaghet",
@@ -130,7 +130,7 @@
     }
   },
   "spammer": {
-    "repo": "spammer",
+    "repo": "sp-spammer",
     "team": "tbd",
     "databaser": {
       "prod-gcp": "spammer"
@@ -141,7 +141,7 @@
     }
   },
   "spare": {
-    "repo": "spare",
+    "repo": "sp-spare",
     "team": "tbd",
     "databaser": {
       "dev-gcp": "spare",
@@ -154,7 +154,7 @@
     }
   },
   "sparkiv-subsumsjon": {
-    "repo": "sparkiv-subsumsjon",
+    "repo": "sp-sparkiv-subsumsjon",
     "team": "tbd",
     "databaser": {
       "dev-gcp": "sparkiv-subsumsjon",
@@ -167,7 +167,7 @@
     }
   },
   "spedisjon": {
-    "repo": "spedisjon",
+    "repo": "sp-spedisjon",
     "team": "tbd",
     "databaser": {
       "dev-gcp": "spedisjon",
@@ -180,7 +180,7 @@
     }
   },
   "spedisjon-async": {
-    "repo": "spedisjon",
+    "repo": "sp-spedisjon",
     "team": "tbd",
     "databaser": {
       "dev-gcp": "spedisjon-async",
@@ -193,7 +193,7 @@
     }
   },
   "spekemat": {
-    "repo": "spekemat",
+    "repo": "sp-spekemat",
     "team": "tbd",
     "databaser": {
       "dev-gcp": "spekemat",
@@ -206,7 +206,7 @@
     }
   },
   "spenn": {
-    "repo": "spenn",
+    "repo": "sp-spenn",
     "team": "tbd",
     "databaser": {
       "dev-gcp": "spenn",
@@ -219,7 +219,7 @@
     }
   },
   "spenn-avstemming": {
-    "repo": "spenn",
+    "repo": "sp-spenn",
     "team": "tbd",
     "databaser": {
       "dev-gcp": "spenn-avstemming",
@@ -232,7 +232,7 @@
     }
   },
   "spennende": {
-    "repo": "spennende",
+    "repo": "sp-spennende",
     "team": "tbd",
     "databaser": {
       "dev-gcp": "spennende",
@@ -245,7 +245,7 @@
     }
   },
   "spesialist": {
-    "repo": "spesialist",
+    "repo": "sp-spesialist",
     "team": "tbd",
     "databaser": {
       "dev-gcp": "spesialist",
@@ -258,7 +258,7 @@
     }
   },
   "spesidaler-api": {
-    "repo": "spesidaler",
+    "repo": "sp-spesidaler",
     "team": "tbd",
     "databaser": {
       "dev-gcp": "spesidaler",
@@ -271,7 +271,7 @@
     }
   },
   "spetakkel": {
-    "repo": "spetakkel",
+    "repo": "sp-spetakkel",
     "team": "tbd",
     "databaser": {
       "dev-gcp": "spetakkel",
@@ -284,7 +284,7 @@
     }
   },
   "spill-av-im": {
-    "repo": "spill-av-im",
+    "repo": "sp-spill-av-im",
     "team": "tbd",
     "databaser": {
       "dev-gcp": "spillavim",
@@ -297,7 +297,7 @@
     }
   },
   "spinnvill": {
-    "repo": "spinnvill",
+    "repo": "sp-spinnvill",
     "team": "tbd",
     "databaser": {
       "dev-gcp": "spinnvill",
@@ -310,7 +310,7 @@
     }
   },
   "spleis-testdata": {
-    "repo": "spleis-testdata",
+    "repo": "sp-spleis-testdata",
     "team": "tbd",
     "databaser": {
       "dev-gcp": "forsikring-replika-testdata"
@@ -321,7 +321,7 @@
     }
   },
   "spock": {
-    "repo": "spock",
+    "repo": "sp-spock",
     "team": "tbd",
     "databaser": {
       "dev-gcp": "spock",
@@ -334,7 +334,7 @@
     }
   },
   "spoiler": {
-    "repo": "spoiler",
+    "repo": "sp-spoiler",
     "team": "tbd",
     "databaser": {
       "dev-gcp": "spoiler",
@@ -347,7 +347,7 @@
     }
   },
   "spokelse": {
-    "repo": "spokelse",
+    "repo": "sp-spokelse",
     "team": "tbd",
     "databaser": {
       "dev-gcp": "spokelse",
@@ -360,7 +360,7 @@
     }
   },
   "spoogle": {
-    "repo": "spoogle",
+    "repo": "sp-spoogle",
     "team": "tbd",
     "databaser": {
       "dev-gcp": "spoogle",
@@ -373,7 +373,7 @@
     }
   },
   "sporhund": {
-    "repo": "sporhund",
+    "repo": "sp-sporhund",
     "team": "tbd",
     "databaser": {
       "dev-gcp": "sporhund",
@@ -386,7 +386,7 @@
     }
   },
   "sporing": {
-    "repo": "sporing",
+    "repo": "sp-sporing",
     "team": "tbd",
     "databaser": {
       "dev-gcp": "sporing",
@@ -399,7 +399,7 @@
     }
   },
   "spotlight": {
-    "repo": "spotlight",
+    "repo": "sp-spotlight",
     "team": "tbd",
     "databaser": {
       "dev-gcp": "spotlight",
@@ -412,7 +412,7 @@
     }
   },
   "spre-gosys": {
-    "repo": "spre",
+    "repo": "sp-spre",
     "team": "tbd",
     "databaser": {
       "dev-gcp": "spre-gosys",
@@ -425,7 +425,7 @@
     }
   },
   "spre-oppgaver": {
-    "repo": "spre",
+    "repo": "sp-spre",
     "team": "tbd",
     "databaser": {
       "dev-gcp": "spre-oppgaver",
@@ -438,7 +438,7 @@
     }
   },
   "spre-styringsinfo": {
-    "repo": "spre",
+    "repo": "sp-spre",
     "team": "tbd",
     "databaser": {
       "dev-gcp": "spre-styringsinfo",
@@ -451,7 +451,7 @@
     }
   },
   "spregulering": {
-    "repo": "spregulering",
+    "repo": "sp-spregulering",
     "team": "tbd",
     "databaser": {
       "dev-gcp": "spregulering",
@@ -464,7 +464,7 @@
     }
   },
   "sprute": {
-    "repo": "sprute",
+    "repo": "sp-sprute",
     "team": "tbd",
     "databaser": {
       "dev-gcp": "sprute",
