@@ -1,11 +1,11 @@
 ---
 name: sykepenger-standardisering
-description: Convert a navikt/helse (tbd) Gradle project from an ad-hoc build and GitHub Actions setup to the standardized sykepenger setup — the four sykepenger-gradle-plugins (no.nav.sykepenger.root, .module, .kotlin, .deployable), standardized settings.gradle.kts, standard repo files, reusable workflows from sykepenger-github-workflows, and the new Nais deploy standard (plain manifests in .nais/ with per-environment mixins, deployed through deploy-v2.yml). Trigger on requests like "standardiser dette prosjektet", "konverter til sas-oppsettet", "ta i bruk sykepenger-gradle-plugins", "bytt ut Dockerfile med jib", or "rydd opp i workflowene".
+description: Convert a navikt/helse (tbd) Gradle project from an ad-hoc build and GitHub Actions setup to the standardized sykepenger setup — the sp-gradle-plugins (no.nav.sykepenger.gradle-plugins.root, .module, .kotlin, .deployable, .publishing), names after the naming standard in ADR 33, standardized settings.gradle.kts, standard repo files, reusable workflows from sp-github-workflows, and the new Nais deploy standard (plain manifests in .nais/ with per-environment mixins, deployed through deploy-v2.yml). Trigger on requests like "standardiser dette prosjektet", "konverter til sas-oppsettet", "ta i bruk sp-gradle-plugins", "bytt ut Dockerfile med jib", or "rydd opp i workflowene".
 license: MIT
 compatibility: navikt/helse (team tbd) Kotlin/Gradle repositories deployed on Nais
 metadata:
   domain: build-and-ci
-  tags: gradle sykepenger-gradle-plugins github-actions nais nais-apply mixins deploy-v2 jib ktlint standardization tbd
+  tags: gradle sp-gradle-plugins navnestandard github-actions nais nais-apply mixins deploy-v2 jib ktlint standardization tbd
 ---
 
 # Sykepenger Standardization Skill
@@ -26,14 +26,15 @@ Never guess — read these when in doubt. They are the source of truth, and they
 
 | Reference | Role |
 | --- | --- |
-| `navikt/sykepenger-gradle-plugins` | The four Gradle plugins. Read the plugin sources to know what they already provide. |
-| `navikt/sykepenger-github-workflows` | The reusable workflows and their inputs. |
+| `navikt/sp-gradle-plugins` | The Gradle plugins. Read the plugin sources to know what they already provide, and its README for how they derive names. |
+| `navikt/sp-github-workflows` | The reusable workflows and their inputs. |
+| ADR 33 in sas-meta (`docs/adr/0033-navnestandard-pa-repoer-images-og-applikasjoner.md`) | The naming standard for repos, `rootProject.name`, modules, images and artifacts. |
 | `navikt/helse-sp-forsikring` | Authoritative example of a **multimodule** project. |
-| `navikt/sparkel-norg` | Authoritative example of a **single-module** project. |
+| `navikt/helse-sparkel-norg` | Authoritative example of a **single-module** project. |
 | `nais-apply-migrering` skill | Mixin semantics, base/mixin design, baseline rendering and diffing. |
 
 If the user has a local clone of the `navikt/helse-sas-meta` meta repo, these live as sibling
-directories in it (`gradle-plugins/`, `github-workflows/`, `sp-forsikring/`, `sparkel-norg/`)
+directories in it (`sp-gradle-plugins/`, `sp-github-workflows/`, `sp-forsikring/`, `sparkel-norg/`)
 and should be read from disk. Otherwise fetch them with `gh`.
 
 ## Workflow
@@ -44,13 +45,14 @@ survey and asked the questions it raises.
 
 ### Phase 1 — Read the references
 
-1. Read all four plugin sources in `gradle-plugins/src/main/kotlin/`.
-2. Read the reusable workflows in `github-workflows/.github/workflows/`, in particular
+1. Read all the plugin sources in `sp-gradle-plugins/src/main/kotlin/` and the README of
+   `sp-gradle-plugins`.
+2. Read the reusable workflows in `sp-github-workflows/.github/workflows/`, in particular
    `deploy-v2.yml`.
 3. Read `sp-forsikring` or `sparkel-norg` in full, depending on the shape of the target project,
    including its `.nais/` directory.
 4. Note the pinned SHA + version comment that the matching reference repo uses for
-   `navikt/sykepenger-github-workflows/...@<sha> # vX.Y.Z`. **Copy that exact SHA and comment** into
+   `navikt/sp-github-workflows/...@<sha> # vX.Y.Z`. **Copy that exact SHA and comment** into
    the workflows you generate. Do not invent a SHA and do not look up the latest release.
    This overrides Phase 1 of `nais-apply-migrering`. If the project needs a `deploy-v2.yml` job
    without `image` and `image` is still `required: true` at that SHA, raise it in Phase 3.
@@ -84,7 +86,10 @@ Determine and write down:
 
 Confront the user about all of the following, in one batch, before editing:
 
-- **Dockerfile discrepancies.** Compare each Dockerfile against what `no.nav.sykepenger.deployable` generates
+- **Repo name.** ADR 33 names come from the repo name `sp-<navn>`. If the repo still has an old
+  name (`helse-<navn>`, `sykepenger-<navn>`), ask whether it is renamed as part of this pass. Either
+  way, the build gets the ADR 33 names from [Names](#names).
+- **Dockerfile discrepancies.** Compare each Dockerfile against what `no.nav.sykepenger.gradle-plugins.deployable` generates
   through jib (base image, `TZ`, `-XX:MaxRAMPercentage`, main class, anything else in the
   plugin's `jib { }` block).
   - A **JRE major version** difference is an expected upgrade — say nothing.
@@ -111,17 +116,21 @@ Confront the user about all of the following, in one batch, before editing:
 
 #### Plugin selection
 
+Every ID starts with `no.nav.sykepenger.gradle-plugins.`, shortened to `.root` and so on below.
+
 | Project | Plugin |
 | --- | --- |
-| Multimodule root **without** sources/resources | `no.nav.sykepenger.root` |
-| Multimodule root **with** sources/resources | `no.nav.sykepenger.kotlin` (not `no.nav.sykepenger.root`) |
-| Intermediate aggregator ("subroot") with children but no sources/resources | `no.nav.sykepenger.module` |
-| Module with sources or resources (incl. test-only) that becomes an image | `no.nav.sykepenger.deployable` |
-| Module with sources or resources that does not become an image | `no.nav.sykepenger.kotlin` |
-| Single-module project that becomes an image | `no.nav.sykepenger.deployable` |
+| Multimodule root **without** sources/resources | `.root` |
+| Multimodule root **with** sources/resources | `.kotlin` (not `.root`) |
+| Intermediate aggregator ("subroot") with children but no sources/resources | `.module` |
+| Module with sources or resources (incl. test-only) that becomes an image | `.deployable` |
+| Module with sources or resources that does not become an image | `.kotlin` |
+| Module that builds a library published to GitHub Packages | `.kotlin` and `.publishing` |
+| Single-module project that becomes an image | `.deployable` |
 
-`no.nav.sykepenger.deployable` implies `no.nav.sykepenger.kotlin` implies `no.nav.sykepenger.module`.
-Never apply two of them to the same project.
+`.deployable` implies `.kotlin` implies `.module`, and `.root` and `.publishing` imply `.module`.
+Apply one plugin from that chain per project. `.publishing` is the only one that goes beside
+another.
 
 #### Application style
 
@@ -134,16 +143,12 @@ plugins {
     alias(libs.plugins.sykepenger.kotlin) apply false
     alias(libs.plugins.sykepenger.deployable) apply false
 }
-
-allprojects {
-    group = "no.nav.helse.<eksisterende-group>"
-}
 ```
 
 ```kotlin
 // <modul>/build.gradle.kts
 plugins {
-    id("no.nav.sykepenger.kotlin")
+    id("no.nav.sykepenger.gradle-plugins.kotlin")
 }
 ```
 
@@ -152,8 +157,6 @@ Only declare `apply false` aliases for plugins that are actually used by submodu
 **Single-module** — alias directly:
 
 ```kotlin
-group = "no.nav.helse.<eksisterende-group>"
-
 plugins {
     alias(libs.plugins.sykepenger.deployable)
 }
@@ -168,15 +171,13 @@ dependencies { /* ... */ }
 #### `sykepengerDeployable` configuration
 
 - `mainClass` is required — take it from the existing Dockerfile/jar manifest/`application` block.
-- `imageName` defaults to `rootProject.name`. Derive the correct name from what the project builds
-  **today**: if the existing workflow passed an `image_suffix` (or otherwise pushed a suffixed
-  image), set `imageName = "${rootProject.name}-<suffix>"` as `opprydding-dev` does. Otherwise omit
-  `imageName`.
+- Leave out `imageName`. The plugin derives it from `rootProject.name` and the module name, see
+  [Names](#names).
 
 #### Version catalog
 
 `gradle/libs.versions.toml` is kept for the project's own dependencies. Remove only what the plugins
-now provide: the Kotlin/ktlint/jib plugin versions, JUnit, the BOMs listed in `no.nav.sykepenger.kotlin`, and
+now provide: the Kotlin/ktlint/jib plugin versions, JUnit, the BOMs listed in `.kotlin`, and
 toolchain settings. Add:
 
 ```toml
@@ -184,9 +185,10 @@ toolchain settings. Add:
 sykepengerGradlePlugins = "<version from the reference repo>"
 
 [plugins]
-sykepenger-deployable = { id = "no.nav.sykepenger.deployable", version.ref = "sykepengerGradlePlugins" }
-sykepenger-kotlin = { id = "no.nav.sykepenger.kotlin", version.ref = "sykepengerGradlePlugins" }
-sykepenger-root = { id = "no.nav.sykepenger.root", version.ref = "sykepengerGradlePlugins" }
+sykepenger-deployable = { id = "no.nav.sykepenger.gradle-plugins.deployable", version.ref = "sykepengerGradlePlugins" }
+sykepenger-kotlin = { id = "no.nav.sykepenger.gradle-plugins.kotlin", version.ref = "sykepengerGradlePlugins" }
+sykepenger-publishing = { id = "no.nav.sykepenger.gradle-plugins.publishing", version.ref = "sykepengerGradlePlugins" }
+sykepenger-root = { id = "no.nav.sykepenger.gradle-plugins.root", version.ref = "sykepengerGradlePlugins" }
 ```
 
 If the project inlines its dependency coordinates in `build.gradle.kts` (as sporbar does), move them
@@ -194,7 +196,8 @@ into the catalog. Only declare the plugin aliases the project actually uses.
 
 Also remove from the build files anything now supplied by the plugins: `kotlin("jvm")`,
 `jvmToolchain`, ktlint setup, `useJUnitPlatform()`, JUnit dependencies, the ktor/jackson/netty BOMs
-that `no.nav.sykepenger.kotlin` already applies, and jib/Docker packaging.
+that `.kotlin` already applies, `maven-publish` setup that `.publishing` replaces, and
+jib/Docker packaging.
 
 #### `settings.gradle.kts`
 
@@ -202,7 +205,7 @@ Exact layout — `rootProject.name` first, `include(...)` next (multimodule only
 management blocks verbatim, in this order:
 
 ```kotlin
-rootProject.name = "<uendret>"
+rootProject.name = "<se Names>"
 include(
     "<modul>",
 )
@@ -248,8 +251,26 @@ dependencyResolutionManagement {
 
 Copy the blocks from the reference repo rather than from this file, so they stay current.
 
-**Preserve `rootProject.name` and `group` exactly as they are.** Only add
-`allprojects { group = ... }` if the project already had a group.
+#### Names
+
+Names follow ADR 33. The plugins derive group, image name and artifactId from `rootProject.name`
+and the module name, as the `sp-gradle-plugins` README describes, so the build files only set
+`rootProject.name` and the module names:
+
+- `rootProject.name` is the repo name `sp-<navn>` when the root builds the main application, and
+  `sp-<navn>-parent` otherwise.
+- The module that builds the main application (the Nais application named after the system) is
+  named `sp-<navn>`. A module that builds another application is named after the suffix of that
+  Nais application, so the image becomes `sp-<navn>-<suffix>`. A module that builds the image for
+  several Nais applications keeps its name.
+- Rename a module by renaming its directory and its `include(...)`. Leave nested modules where
+  they are, and keep the names of modules that build no application.
+- Remove `group`, `allprojects { group = ... }`, `imageName` and `artifactId`. The derived values
+  replace them.
+
+The Nais applications keep their names, so an image can be named differently from the
+application it deploys as. When it is, add a line to `README.md` saying that the application for
+historical reasons is named `<gammelt navn>` and not `<navn etter standarden>`.
 
 **Leave the Gradle wrapper alone** — do not change `gradle/wrapper/gradle-wrapper.properties`,
 `gradlew`, or `gradlew.bat`.
@@ -350,7 +371,7 @@ Each deploy job uses `deploy-v2.yml`, **one job per workload per environment**:
   deploy-dev:
     name: Deploy til dev
     needs: bygg-image
-    uses: navikt/sykepenger-github-workflows/.github/workflows/deploy-v2.yml@<sha> # vX.Y.Z
+    uses: navikt/sp-github-workflows/.github/workflows/deploy-v2.yml@<sha> # vX.Y.Z
     with:
       manifest: .nais/<navn>.yaml
       environment: dev-gcp
@@ -403,7 +424,9 @@ Leave all changes **unstaged** — do not `git add` or `git commit`.
 Summarize:
 
 - Which plugin each Gradle project got.
-- Which images are built and by which workflow, with their resolved image names.
+- `rootProject.name` and every renamed module, before and after.
+- Which images are built and by which workflow, with their resolved image names. Name every Nais
+  application whose name differs from its image, and confirm that `README.md` explains it.
 - The Nais inventory from Phase 2, mapped to the new `.nais/` files and deploy-v2 jobs, including
   lists split between base and mixins and lists moved entirely into mixins.
 - Every remaining diff against the Nais baseline, and why it is acceptable.
@@ -418,6 +441,7 @@ Summarize:
 
 - Read the plugin sources and reference repos before converting — they are the source of truth.
 - Copy the reusable-workflow SHA and `# vX.Y.Z` comment from the matching reference repo.
+- Name `rootProject.name` and the application modules after ADR 33.
 - Ask before dropping build logic the plugins do not cover.
 - Render the Nais baseline before changing any manifest, and diff against it afterwards.
 - Keep only content shared by all environments in a Nais base manifest.
@@ -433,7 +457,7 @@ Summarize:
 
 ### 🚫 Never
 
-- Change `rootProject.name`, `group`, or the Gradle wrapper.
+- Set `group`, `imageName` or `artifactId` by hand, or change the Gradle wrapper.
 - Keep a Dockerfile, a CodeQL workflow, or a superseded build/deploy workflow.
 - Use `deploy.yml`, or leave Handlebars syntax, `\{{` escapes or vars files behind.
 - Override a list item through a mixin, or put dev-only values in a base manifest.
