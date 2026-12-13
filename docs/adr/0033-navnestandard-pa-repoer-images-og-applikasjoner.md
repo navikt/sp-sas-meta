@@ -51,7 +51,7 @@ Alle Gradle-prosjektene våre får koordinater som viser hvilket repo de kommer 
 - groupId er `no.nav.sykepenger.<navn>` for repoet `sp-<navn>`, i alle prosjektene i repoet. `sp-libs` bruker `no.nav.sykepenger.libs`, og `sp-spleis` bruker `no.nav.sykepenger.spleis`. Pluginen setter gruppen ut fra grunnavnet, så repoene setter den ikke selv.
 - artifactId følger samme regel som imagene. Artefakten fra rotprosjektet eller hovedmodulen heter `<repo>`, og artefakter fra andre moduler heter `<repo>-<modul>`. Modulen `logging` i `sp-libs` publiseres som `no.nav.sykepenger.libs:sp-libs-logging`. Rotprosjektet i `sp-gradle-plugins` publiseres som `no.nav.sykepenger.gradle-plugins:sp-gradle-plugins`.
 - Modulene beholder korte navn som `logging`. Pluginen utleder artifactId, slik den utleder imagenavnet.
-- ID-ene til pluginene våre, som `no.nav.sykepenger.deployable`, beholder navnene sine.
+- Pluginene våre får ID-er under gruppen til repoet, for eksempel `no.nav.sykepenger.gradle-plugins.deployable`. Gradle finner en plugin gjennom en markørartefakt med ID-en som groupId, så også markørene havner under gruppen til repoet. Med nye ID-er må hvert repo bytte ID-er for å få nye versjoner av pluginene, og det gjør vi når repoet tar i bruk standarden.
 - Når en artefakt får nye koordinater, publiserer vi ikke lenger under de gamle. Versjonene som allerede er publisert, blir liggende i registeret.
 
 Med reponavnet i artifactId ser vi hvilket repo en jar-fil kommer fra, også der groupId ikke vises. To biblioteker kan heller ikke få samme filnavn når verktøy samler alle jar-filene i én mappe ([gradle/gradle#21028](https://github.com/gradle/gradle/issues/21028)).
