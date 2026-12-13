@@ -5,8 +5,6 @@
 /behovsakkumulator
 /gjenstaende
 /helse
-/libs
-/redteam
 /risk-mock
 /sas-issues
 /sas-whiteboard
@@ -21,18 +19,23 @@
 /sp-forsikring-statistikk
 /sp-github-workflows
 /sp-gradle-plugins
+/sp-libs
 /sp-medlemskap
 /sp-rettighetskategori
+/sp-sas-redteam
 /sp-sas-ticket-graf
 /sp-spanner
+/sp-spare
 /sp-speaker
 /sp-spekemat
 /sp-spennende
+/sp-spesialist
 /sp-spetakkel
 /sp-spillerom
 /sp-spinnvill
 /sp-spoken
 /sp-sporbar
+/sp-sporing
 /sp-spotlight
 /sp-spre
 /sp-sykepengegrunnlag
@@ -42,7 +45,6 @@
 /spalten
 /spammer
 /spapi
-/spare
 /sparkel-norg
 /sparkelapper
 /sparkiv-subsumsjon
@@ -52,7 +54,6 @@
 /speider
 /speil
 /spenn
-/spesialist
 /spesidaler
 /spill-av-im
 /spleis
@@ -62,7 +63,6 @@
 /spokelse
 /spoogle
 /sporhund
-/sporing
 /spout
 /spregulering
 /sprinter
