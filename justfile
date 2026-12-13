@@ -92,6 +92,11 @@ oppdater-metaoppsett:
 describe:
     @meta --parallel --exclude . exec gh repo view --json description -q .description
 
+# sjekker GitHub Actions-workflowene med actionlint i alle repoene, eller bare i repoene du nevner (. er metarepoet)
+[group('Verktøy')]
+actionlint *repoer:
+    @{{ justfile_directory() }}/scripts/actionlint.sh {{ repoer }}
+
 # bygger alle Gradle-prosjektene, ett om gangen
 [group('Verktøy')]
 build:
