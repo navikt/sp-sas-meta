@@ -14,3 +14,5 @@ printf '%s' "$repos" \
   printf '%s\n' .idea '*.swp' .pull-state .ignored
   jq -r '.projects | keys[] | "/" + .' .meta.yaml
 } > .gitignore
+
+./scripts/flytt-omdopte-mapper.sh

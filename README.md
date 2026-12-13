@@ -65,6 +65,8 @@ Dersom du nå åpner `build.gradle.kts` med `Open` (som Project) i IntelliJ så 
 
 Kjør `just oppdater-metaoppsett` eller `./scripts/oppdater-metaoppsett.sh` fra rota av repoet. Skriptet henter alle repoer som Team SAS eier, og skriver dem til `.meta.yaml`. Noen repoer som Team SAS ikke eier, holdes utenfor. Se [scripts/oppdater-metaoppsett.sh](scripts/oppdater-metaoppsett.sh). Skriptet lager også `.gitignore` på nytt, slik at alle app-repoene blir ignorert. Begge filene havner i rota av repoet, uansett hvor du kjører skriptet fra.
 
+Har et repo byttet navn, flytter skriptet den lokale mappen til den nye nøkkelen i `.meta.yaml` og setter `origin` til den nye URL-en. Skriptet kjenner igjen mappen på `origin`, også når den peker på det gamle reponavnet. En mappe med ucommittede endringer blir ikke flyttet, og en mappe som finnes fra før, blir ikke overskrevet. Skriptet sier fra i begge tilfellene, og da flytter du selv. Testene for flyttingen kjører du med `./scripts/flytt-omdopte-mapper.test.sh`.
+
 Så kjører du `meta git update` for å klone de nye repoene.
 
 ## Hvordan .... ?
