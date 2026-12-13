@@ -5,18 +5,18 @@
 #
 # For hvert prosjekt (en mappe med pnpm-lock.yaml, i repoet eller i en undermappe som frontend/):
 #   1. pnpm install --frozen-lockfile
-#   2. pnpm run tsc (eller typecheck), lint og test, for de skriptene prosjektet har
+#   2. pnpm run tsc (eller typecheck), lint, format:check og test, for de skriptene prosjektet har
 #
 # build kjøres ikke. Den trenger miljøoppsett som bare CI har, for eksempel env-filer,
 # og CI bygger uansett før deploy.
 #
-# pnpm-versjonen hentes fra packageManager i package.json og kjøres med npx fra rota av sas-meta.
-# Da stopper ikke devEngines.packageManager med onFail: error kjøringen.
+# pnpm-versjonen hentes fra packageManager i package.json og kjøres med npx fra rota av sas-meta,
+# så sjekkene bruker samme pnpm-versjon som CI.
 # Node-versjonen hentes fra engines.node og kjøres med mise, hvis mise finnes.
 #
 # Bruk (fra hvor som helst):
 #   scripts/sjekk-pnpm-prosjekter.sh              # alle pnpm-prosjektene
-#   scripts/sjekk-pnpm-prosjekter.sh speil web    # bare prosjektene i disse repoene
+#   scripts/sjekk-pnpm-prosjekter.sh sp-speil sp-sykepenger-web  # bare prosjektene i disse repoene
 #
 # Hvert steg vises som ✓ eller ✗. Ved feil vises slutten av utskriften fra steget,
 # og hele utskriften fra alle stegene lagres i $TMPDIR/check-pnpm.log.
@@ -25,13 +25,16 @@
 
 set -uo pipefail
 
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit
+
+# Tab-fullføring gir sp-speil/, så fjern / på slutten
+set -- "${@%/}"
 
 prosjekter=()
 while IFS= read -r lockfil; do
   dir=$(dirname "${lockfil#./}")
   repo="${dir%%/*}"
-  if [[ $# -gt 0 ]] && ! printf '%s\n' "$@" | grep -qx "$repo"; then
+  if [[ $# -gt 0 ]] && ! grep -qx "$repo" < <(printf '%s\n' "$@"); then
     continue
   fi
   prosjekter+=("$dir")
@@ -56,7 +59,7 @@ trap 'rm -f "$steglogg"' EXIT
 # All utskrift, også stderr, havner i $logg.
 steg() {
   local navn="$1"; shift
-  printf '  %-10s ' "$navn"
+  printf '  %-13s ' "$navn"
   { echo; echo "----- $dir: $navn -----"; } >> "$logg"
   if "$@" > "$steglogg" 2>&1; then
     cat "$steglogg" >> "$logg"
@@ -88,7 +91,7 @@ for dir in "${prosjekter[@]}"; do
 
   feil=()
   if steg install "${pnpm[@]}" install --frozen-lockfile; then
-    for skript in tsc typecheck lint test; do
+    for skript in tsc typecheck lint format:check test; do
       [[ -n "$(felt "$dir" "p.scripts?.['$skript']")" ]] || continue
       steg "$skript" "${pnpm[@]}" run "$skript" || feil+=("$skript")
     done

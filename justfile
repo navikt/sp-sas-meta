@@ -107,7 +107,7 @@ build:
 install-pnpm-hooks *repoer:
     @{{ justfile_directory() }}/scripts/installer-pnpm-hooks.sh {{ repoer }}
 
-# installerer og kjører tsc, lint og test i alle pnpm-prosjektene, eller bare dem i repoene du nevner
+# installerer og kjører tsc, lint, format:check og test i alle pnpm-prosjektene, eller bare dem i repoene du nevner
 [group('pnpm')]
 check-pnpm *repoer:
     @{{ justfile_directory() }}/scripts/sjekk-pnpm-prosjekter.sh {{ repoer }}

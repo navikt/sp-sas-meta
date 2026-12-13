@@ -15,7 +15,10 @@
 
 set -uo pipefail
 
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit
+
+# Tab-fullføring gir sp-speil/, så fjern / på slutten
+set -- "${@%/}"
 
 tmp="${TMPDIR:-/tmp}"
 logg="${tmp%/}/pre-commit-pnpm.log"
@@ -28,13 +31,13 @@ feilet=0
 while IFS= read -r hook; do
   dir=$(dirname "$(dirname "${hook#./}")")
   repo="${dir%%/*}"
-  if [[ $# -gt 0 ]] && ! printf '%s\n' "$@" | grep -qx "$repo"; then
+  if [[ $# -gt 0 ]] && ! grep -qx "$repo" < <(printf '%s\n' "$@"); then
     continue
   fi
 
   printf '%-34s ' "$dir"
   { echo; echo "----- $dir -----"; } >> "$logg"
-  if (cd "$repo" && sh -e "${hook#./$repo/}") > "$steglogg" 2>&1; then
+  if (cd "$repo" && sh -e "${hook#./"$repo"/}") > "$steglogg" 2>&1; then
     cat "$steglogg" >> "$logg"
     echo "✓"
     resultat+=("✅ $dir")
