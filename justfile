@@ -16,31 +16,6 @@ pull:
 pull-quiet:
     @meta -s --parallel exec git pull --all --rebase --autostash
 
-# viser upushede commits repo for repo og spør om hvert repo skal pushes
-[group('Git')]
-prepush-review:
-    @meta --sequential --exclude . exec -- sh -c ' \
-        [ -n "$(git log --oneline "@{u}..HEAD" 2>/dev/null)" ] || exit 0; \
-        git --no-pager show --oneline "@{u}..HEAD"; \
-        printf "Pushe? (y/N) "; read -r a; \
-        if [ "$a" = "y" ]; then git push || echo "Push feilet"; fi \
-        '
-
-# viser upushede commits i alle repoene, også metarepoet
-[group('Git')]
-list-unpushed-commits:
-    @meta --parallel exec -- sh -c 'git --no-pager log --oneline "@{u}..HEAD" 2>/dev/null || true'
-
-# viser koden i upushede commits i alle repoene, også metarepoet, eller bare i repoene du nevner (. er metarepoet)
-[group('Git')]
-show-unpushed-commits *repoer:
-    @meta {{ if repoer == "" { "" } else { "--include " + replace(replace_regex(repoer, '/\S*', ''), " ", ",") } }} --sequential exec -- sh -c 'git --no-pager log --patch --stat "@{u}..HEAD" 2>/dev/null || true'
-
-# viser ucommitede filer (staged, unstaged og untracked) i alle repoene, også metarepoet
-[group('Git')]
-list-uncommitted-changes:
-    @meta --parallel exec git status --short
-
 # viser både upushede commits og ucommitede filer i alle repoene, også metarepoet
 [group('Git')]
 list-changes:
@@ -50,6 +25,31 @@ list-changes:
         [ -z "$commits" ] || printf "Upushede commits:\n%s\n" "$commits"; \
         [ -z "$status" ] || printf "Endringer:\n%s\n" "$status"; \
         true \
+        '
+
+# viser upushede commits i alle repoene, også metarepoet
+[group('Git')]
+list-unpushed-commits:
+    @meta --parallel exec -- sh -c 'git --no-pager log --oneline "@{u}..HEAD" 2>/dev/null || true'
+
+# viser ucommitede filer (staged, unstaged og untracked) i alle repoene, også metarepoet
+[group('Git')]
+list-uncommitted-changes:
+    @meta --parallel exec git status --short
+
+# viser koden i upushede commits i alle repoene, også metarepoet, eller bare i repoene du nevner (. er metarepoet)
+[group('Git')]
+show-unpushed-commits *repoer:
+    @meta {{ if repoer == "" { "" } else { "--include " + replace(replace_regex(repoer, '/\S*', ''), " ", ",") } }} --sequential exec -- sh -c 'git --no-pager log --patch --stat "@{u}..HEAD" 2>/dev/null || true'
+
+# viser upushede commits repo for repo og spør om hvert repo skal pushes
+[group('Git')]
+prepush-review:
+    @meta --sequential --exclude . exec -- sh -c ' \
+        [ -n "$(git log --oneline "@{u}..HEAD" 2>/dev/null)" ] || exit 0; \
+        git --no-pager show --oneline "@{u}..HEAD"; \
+        printf "Pushe? (y/N) "; read -r a; \
+        if [ "$a" = "y" ]; then git push || echo "Push feilet"; fi \
         '
 
 # pusher alle repoene, også metarepoet, uten å spørre (se prepush-review)
@@ -97,18 +97,18 @@ describe:
 build:
     @meta --exclude . exec -- sh -c 'if test -f ./gradlew; then ./gradlew -q build; fi'
 
-# installerer og kjører tsc, lint og test i alle pnpm-prosjektene, eller bare dem i repoene du nevner
-[group('Verktøy')]
-check-pnpm *repoer:
-    @{{ justfile_directory() }}/scripts/sjekk-pnpm-prosjekter.sh {{ repoer }}
-
 # installerer pre-commit-hookene (install-precommit-hooks) i alle pnpm-prosjektene, eller bare dem i repoene du nevner
-[group('Verktøy')]
+[group('pnpm')]
 install-pnpm-hooks *repoer:
     @{{ justfile_directory() }}/scripts/installer-pnpm-hooks.sh {{ repoer }}
 
+# installerer og kjører tsc, lint og test i alle pnpm-prosjektene, eller bare dem i repoene du nevner
+[group('pnpm')]
+check-pnpm *repoer:
+    @{{ justfile_directory() }}/scripts/sjekk-pnpm-prosjekter.sh {{ repoer }}
+
 # kjører pre-commit-hooken i alle pnpm-prosjektene uten å committe, eller bare dem i repoene du nevner
-[group('Verktøy')]
+[group('pnpm')]
 pre-commit-pnpm *repoer:
     @{{ justfile_directory() }}/scripts/kjor-pnpm-pre-commit.sh {{ repoer }}
 
