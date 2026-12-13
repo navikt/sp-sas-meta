@@ -67,7 +67,6 @@
     "sp-sykepenger-web": "git@github.com:navikt/sp-sykepenger-web.git",
     "sp-vedtaksfeed": "git@github.com:navikt/sp-vedtaksfeed.git",
     "sp-vilkarsproving": "git@github.com:navikt/sp-vilkarsproving.git",
-    "tbd-libs": "git@github.com:navikt/tbd-libs.git",
-    "trygdhetens-voktere": "git@github.com:navikt/trygdhetens-voktere.git"
+    "tbd-libs": "git@github.com:navikt/tbd-libs.git"
   }
 }
