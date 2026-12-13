@@ -3,7 +3,6 @@
 .pull-state
 .ignored
 /behovsakkumulator
-/dataprodukter
 /gjenstaende
 /helse
 /libs
@@ -16,6 +15,7 @@
 /sp-bakrommet
 /sp-bigquery-terraform
 /sp-data-analyse
+/sp-dataprodukter
 /sp-dbt
 /sp-forsikring
 /sp-forsikring-statistikk
@@ -24,10 +24,14 @@
 /sp-medlemskap
 /sp-rettighetskategori
 /sp-sas-ticket-graf
+/sp-spanner
 /sp-speaker
 /sp-spekemat
+/sp-spennende
 /sp-spetakkel
 /sp-spillerom
+/sp-spinnvill
+/sp-spoken
 /sp-sporbar
 /sp-spotlight
 /sp-spre
@@ -37,7 +41,6 @@
 /spaghet
 /spalten
 /spammer
-/spanner
 /spapi
 /spare
 /sparkel-norg
@@ -49,17 +52,14 @@
 /speider
 /speil
 /spenn
-/spennende
 /spesialist
 /spesidaler
 /spill-av-im
-/spinnvill
 /spleis
 /spleis-testdata
 /spock
 /spoiler
 /spokelse
-/spoken
 /spoogle
 /sporhund
 /sporing
