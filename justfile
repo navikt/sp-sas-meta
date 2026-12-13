@@ -112,14 +112,14 @@ biblioteksbruk:
 finnfnr:
     @meta --parallel exec -- sh -c "git log -p | grep -E '\b[0-9]{11}\b' || true"
 
-# starter Copilot i cplt med tilgang til sas-issues og sp-gjenstaende, skillene fra sp-gjenstaende og sp-sas-whiteboard og Kafka og Postgres for tester (f.eks. `just agent claude-sonnet-5.5`)
+# starter Copilot i cplt med tilgang til sp-sas-issues og sp-gjenstaende, skillene fra sp-gjenstaende og sp-sas-whiteboard og Kafka og Postgres for tester (f.eks. `just agent claude-sonnet-5.5`)
 [group('Copilot')]
 agent modell='claude-opus-5.5' *copilot-flagg:
     #!/usr/bin/env bash
     set -euo pipefail
     cplt_flagg=(--yes)
     copilot_flagg=(--model {{ quote(modell) }})
-    for repo in sas-issues sp-gjenstaende; do
+    for repo in sp-sas-issues sp-gjenstaende; do
         [ -d "$repo/.git" ] && cplt_flagg+=(--repo-dir "$repo")
     done
     [ -d sp-gjenstaende/.github/skills ] && copilot_flagg+=(--add-dir sp-gjenstaende)
