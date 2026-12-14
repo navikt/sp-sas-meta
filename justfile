@@ -47,6 +47,11 @@ show-unpushed-commits *repoer:
 review-unpushed *repoer:
     @{{ justfile_directory() }}/scripts/gjennomga-upushet.sh {{ repoer }}
 
+# pusher det som er approved med review-unpushed, i alle repoene, også metarepoet, eller bare i repoene du nevner (. er metarepoet). Tar --dry-run og --yes
+[group('Git')]
+push-approved *args:
+    @{{ justfile_directory() }}/scripts/push-approved.sh {{ args }}
+
 # viser upushede commits repo for repo og spør om hvert repo skal pushes
 [group('Git')]
 prepush-review:
