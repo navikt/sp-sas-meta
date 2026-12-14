@@ -205,7 +205,7 @@ review-unpushed *repoer:
 push-approved *args:
     @{{ justfile_directory() }}/scripts/push-approved.sh {{ args }}
 
-# følger GitHub Actions for siste push i repoene du har pushet til den siste timen, eller i repoene du nevner (. er metarepoet), og sier fra når de er ferdige
+# følger GitHub Actions for pushene dine til du stopper med Ctrl+C, i alle repoene eller bare de du nevner (. er metarepoet), og sier fra når de er ferdige og hvor mange den venter på
 [group('beta: Eirik eksperimenterer')]
 watch-actions *repoer:
     @{{ justfile_directory() }}/scripts/folg-actions.sh {{ repoer }}

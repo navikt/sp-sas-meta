@@ -1,11 +1,17 @@
 #!/usr/bin/env bash
 #
-# Følger GitHub Actions-kjøringene for den siste pushen i repoene som er sjekket ut i sas-meta,
-# og sier fra med en linje (og med stemme på macOS) når hvert repo er ferdig.
+# Følger GitHub Actions-kjøringene for pushene dine i repoene som er sjekket ut i sas-meta, og sier
+# fra med en linje (og med stemme på macOS) når hvert repo er ferdig. Skriptet går til du stopper
+# det med Ctrl+C, så du kan ha det stående i en egen terminal.
 #
-# Uten argumenter følges repoene du har pushet til den siste timen. Skriptet leser det fra
-# reflogen til upstream-branchen (update by push), så det ser bare pushes gjort fra denne maskinen.
-# Med argumenter følges commiten i @{u} i repoene du nevner (. er metarepoet).
+# Ved oppstart følges repoene du har pushet til den siste timen. Med argumenter følges i stedet
+# commiten i @{u} i repoene du nevner (. er metarepoet), og bare de repoene overvåkes videre.
+# Etterpå ser skriptet etter nye pushes hvert 15. sekund og begynner å følge dem. En ny push til et
+# repo som allerede følges, erstatter den forrige. Pushes leses fra reflogen til upstream-branchen
+# (update by push), så skriptet ser bare pushes gjort fra denne maskinen.
+#
+# Når skriptet starter, sier det fra at det følger GitHub Actions. Både da og hver gang det endres
+# hvilke repoer det venter på, skriver og leser det opp hvor mange og hvilke det venter på.
 #
 # Alle workflowene som startet for commiten, følges, ikke bare én. Et repo er grønt når alle
 # kjøringene er ferdige uten feil, og ingen nye har dukket opp på to sjekker etter hverandre.
@@ -13,9 +19,14 @@
 # Feiler gh tre ganger på rad, for eksempel fordi du er logget ut, meldes repoet som feil.
 #
 # Bruk (fra hvor som helst):
-#   scripts/folg-actions.sh                     # repoene du har pushet til den siste timen
+#   scripts/folg-actions.sh                     # alle repoene
 #   scripts/folg-actions.sh sp-speil sp-spleis  # bare disse repoene
 #   STILLE=1 scripts/folg-actions.sh            # uten stemme
+#   STEMME=Nora scripts/folg-actions.sh         # med en annen stemme enn systemstemmen
+#
+# Utskriften og opplesingen er på engelsk. Uten STEMME brukes systemstemmen. De beste stemmene er
+# Siri-stemmene, som du velger under Systeminnstillinger → Tilgjengelighet → Opplest innhold →
+# Systemstemme. say -v kan ikke velge dem.
 #
 # Krever gh (GitHub CLI) og jq.
 
@@ -23,57 +34,42 @@ set -uo pipefail
 
 cd "$(dirname "$0")/.." || exit 1
 
-command -v gh >/dev/null || { echo "Fant ikke gh (GitHub CLI)" >&2; exit 1; }
+command -v gh >/dev/null || { echo "gh (GitHub CLI) not found" >&2; exit 1; }
+command -v jq >/dev/null || { echo "jq not found" >&2; exit 1; }
 
 intervall=15
 vent_paa_start=90
 maks_gh_feil=3
 siste_push_innen=3600
 
-# Repoene følges parallelt, så en lås hindrer at stemmene snakker i munnen på hverandre
 tmp=$(mktemp -d)
-las="$tmp/las"
-trap 'rm -rf "$tmp"' EXIT
+trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$tmp"' EXIT
+trap 'exit 0' INT TERM
 
 navn() {
   [[ "$1" == . ]] && basename "$PWD" || echo "$1"
 }
 
-# Skriver ut resultatet for repo nummer $1 sammen med repoene som ikke er ferdige ennå
-vis_resultat() {
-  local i gjenstaende=()
-  until mkdir "$tmp/ferdiglas" 2>/dev/null; do sleep 0.1; done
-  cat "$tmp/ut.$1"
-  touch "$tmp/ferdig.$1"
-  for i in "${!repoer[@]}"; do
-    [[ -e "$tmp/ferdig.$i" ]] || gjenstaende+=("$(navn "${repoer[$i]}")")
-  done
-  if [[ ${#gjenstaende[@]} -gt 0 ]]; then
-    echo "  … venter på ${#gjenstaende[@]}: ${gjenstaende[*]}"
-  fi
-  rmdir "$tmp/ferdiglas"
-}
-
 si() {
   [[ -z "${STILLE:-}" ]] && command -v say >/dev/null || return 0
-  until mkdir "$las" 2>/dev/null; do sleep 0.2; done
-  say -v Nora "$1"
-  rmdir "$las"
+  say ${STEMME:+-v "$STEMME"} "$1"
 }
 
-# Skriver ut sha-en fra siste push innen tidsgrensen. Leser hele reflogen, så en pull eller
-# fetch etter pushen ikke skjuler den.
+# Skriver ut «tid sha» for siste push til upstream-branchen, eventuelt bare hvis den er nyere enn $2
+# sekunder. Leser hele reflogen, så en pull eller fetch etter pushen ikke skjuler den.
 sist_pushet() {
-  local sha ref melding tid na
+  local repo=$1 innen=${2:-} sha ref melding tid na
   na=$(date +%s)
   while read -r sha ref melding; do
     tid=$(sed -E 's/.*@\{([0-9]+)\}.*/\1/' <<< "$ref")
-    (( na - tid <= siste_push_innen )) || return 1
-    [[ "$melding" == "update by push" ]] && { echo "$sha"; return 0; }
-  done < <(git -C "$1" reflog show --date=unix --format='%H %gd %gs' '@{u}' 2>/dev/null)
+    [[ -n "$innen" ]] && (( na - tid > innen )) && return 1
+    [[ "$melding" == "update by push" ]] && { echo "$tid $sha"; return 0; }
+  done < <(git -C "$repo" reflog show --date=unix --format='%H %gd %gs' '@{u}' 2>/dev/null)
   return 1
 }
 
+# Følger kjøringene for commiten $2 i repoet $1. Skriver resultatet til stdout og det som skal
+# leses opp, til variabelen stemme.
 folg() {
   local repo=$1 sha=$2 navn kjoringer ventet=0 feilet gh_feil=0 antall ferdig_sist=-1 gh_logg
   navn=$(navn "$repo")
@@ -82,9 +78,9 @@ folg() {
   while true; do
     if ! kjoringer=$(cd "$repo" && gh run list --commit "$sha" --json status,conclusion,workflowName,url,event 2>"$gh_logg"); then
       if (( ++gh_feil >= maks_gh_feil )); then
-        echo "✗ $navn: gh feilet"
+        echo "✗ $navn: gh failed"
         while IFS= read -r linje; do echo "    │ $linje"; done < "$gh_logg"
-        stemme="$navn feil"
+        stemme="$navn failed"
         return 1
       fi
     else
@@ -94,7 +90,7 @@ folg() {
       antall=$(jq length <<< "$kjoringer")
       if (( antall == 0 )); then
         if (( ventet >= vent_paa_start )); then
-          echo "– $navn: ingen kjøringer for ${sha:0:7}"
+          echo "– $navn: no runs for ${sha:0:7}"
           return 0
         fi
       elif [[ $(jq '[.[] | select(.status != "completed")] | length' <<< "$kjoringer") -eq 0 ]]; then
@@ -112,56 +108,122 @@ folg() {
   feilet=$(jq -r '.[] | select(.conclusion | IN("success", "skipped", "neutral") | not) | "\(.workflowName) (\(.conclusion)): \(.url)"' <<< "$kjoringer")
   if [[ -z "$feilet" ]]; then
     echo "✓ $navn ($(jq -r '[.[].workflowName] | unique | join(", ")' <<< "$kjoringer"))"
-    stemme="$navn grønn"
+    stemme="$navn green"
   else
     echo "✗ $navn"
     while IFS= read -r linje; do echo "    │ $linje"; done <<< "$feilet"
-    stemme="$navn rød"
+    stemme="$navn red"
     return 1
   fi
 }
 
+# Repoene som overvåkes. For repo nummer i er siste_push_tid[i] tiden for den siste pushen skriptet
+# har fulgt, eller oppstartstiden, og pid[i] er prosessen som følger repoet, eller tom når repoet
+# ikke følges.
 repoer=()
-shaer=()
+siste_push_tid=()
+pid=()
+oppstart=$(date +%s)
+
+stopp() {
+  local i=$1
+  [[ -n "${pid[$i]}" ]] && kill "${pid[$i]}" 2>/dev/null
+  pid[i]=""
+  rm -f "$tmp/ut.$i" "$tmp/stemme.$i" "$tmp/ferdig.$i"
+}
+
+start() {
+  local i=$1 sha=$2
+  stopp "$i"
+  echo "→ $(navn "${repoer[$i]}") (${sha:0:7})"
+  {
+    stemme=""
+    folg "${repoer[$i]}" "$sha" > "$tmp/ut.$i"
+    printf '%s' "$stemme" > "$tmp/stemme.$i"
+    touch "$tmp/ferdig.$i"
+  } &
+  pid[i]=$!
+}
+
+# Skriver ut og leser opp resultatet for repoene som er ferdige. Returnerer 1 hvis ingen var det.
+meld_ferdige() {
+  local i stemme ingen=1
+  for i in "${!repoer[@]}"; do
+    [[ -n "${pid[$i]}" && -e "$tmp/ferdig.$i" ]] || continue
+    wait "${pid[$i]}" 2>/dev/null
+    cat "$tmp/ut.$i"
+    stemme=$(cat "$tmp/stemme.$i")
+    pid[i]=""
+    rm -f "$tmp/ut.$i" "$tmp/stemme.$i" "$tmp/ferdig.$i"
+    [[ -n "$stemme" ]] && si "$stemme"
+    ingen=0
+  done
+  return $ingen
+}
+
+# Begynner å følge nye pushes. Returnerer 1 hvis det ikke var noen.
+folg_nye_pushes() {
+  local i push tid ingen=1
+  for i in "${!repoer[@]}"; do
+    push=$(sist_pushet "${repoer[$i]}") || continue
+    tid=${push%% *}
+    # Etter et branchbytte peker @{u} på en annen branch, og siste push dit kan være gammel
+    (( tid > siste_push_tid[i] )) || continue
+    siste_push_tid[i]=$tid
+    start "$i" "${push#* }"
+    ingen=0
+  done
+  return $ingen
+}
+
+# Skriver ut og leser opp hvor mange og hvilke repoer skriptet venter på, med $1 først i opplesingen
+meld_venter() {
+  local i venter=() innledning=${1:-} opplest
+  for i in "${!repoer[@]}"; do
+    [[ -n "${pid[$i]}" ]] && venter+=("$(navn "${repoer[$i]}")")
+  done
+  if [[ ${#venter[@]} -eq 0 ]]; then
+    echo "  … waiting for none, watching for new pushes"
+    si "${innledning}Waiting for none"
+  else
+    echo "  … waiting for ${#venter[@]}: ${venter[*]}"
+    # «a», «a and b», «a, b and c»
+    opplest=${venter[*]: -1}
+    if [[ ${#venter[@]} -gt 1 ]]; then
+      printf -v opplest '%s, ' "${venter[@]:0:${#venter[@]}-1}"
+      opplest="${opplest%, } and ${venter[*]: -1}"
+    fi
+    si "${innledning}Waiting for ${#venter[@]}: $opplest"
+  fi
+}
+
 if [[ $# -gt 0 ]]; then
   for repo in "${@%/}"; do
     if ! sha=$(git -C "$repo" rev-parse '@{u}' 2>/dev/null); then
-      echo "Fant ingen upstream-branch i $repo" >&2
+      echo "No upstream branch in $repo" >&2
       exit 1
     fi
-    repoer+=("$repo"); shaer+=("$sha")
+    i=${#repoer[@]}
+    repoer+=("$repo"); siste_push_tid+=("$oppstart"); pid+=("")
+    start "$i" "$sha"
   done
 else
   while IFS= read -r repo; do
     [[ -e "$repo/.git" ]] || continue
-    sha=$(sist_pushet "$repo") && { repoer+=("$repo"); shaer+=("$sha"); }
+    i=${#repoer[@]}
+    repoer+=("$repo"); siste_push_tid+=("$oppstart"); pid+=("")
+    push=$(sist_pushet "$repo" "$siste_push_innen") && start "$i" "${push#* }"
   done < <(echo .; jq -r '.projects | keys[]' .meta.yaml)
 fi
 
-if [[ ${#repoer[@]} -eq 0 ]]; then
-  echo "Fant ingen repoer du har pushet til den siste timen. Nevn repoene du vil følge."
-  exit 0
-fi
+meld_venter "Watching GitHub Actions. "
 
-visningsnavn=()
-for repo in "${repoer[@]}"; do visningsnavn+=("$(navn "$repo")"); done
-echo "Følger ${#repoer[@]}: ${visningsnavn[*]}"
-
-pider=()
-for i in "${!repoer[@]}"; do
-  {
-    stemme=""
-    folg "${repoer[$i]}" "${shaer[$i]}" > "$tmp/ut.$i"
-    status=$?
-    vis_resultat "$i"
-    [[ -n "$stemme" ]] && si "$stemme"
-    exit $status
-  } &
-  pider+=($!)
+while true; do
+  # sleep i bakgrunnen, så Ctrl+C og TERM ikke venter på at den er ferdig
+  sleep "$intervall" &
+  wait $!
+  endret=0
+  meld_ferdige && endret=1
+  folg_nye_pushes && endret=1
+  (( endret )) && meld_venter
 done
-
-feil=0
-for pid in "${pider[@]}"; do
-  wait "$pid" || feil=1
-done
-exit $feil
