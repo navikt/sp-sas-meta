@@ -1,8 +1,15 @@
 #!/usr/bin/env bash
 #
 # Går gjennom upushede commits ett repo om gangen i gitui, i repoene som er sjekket ut i sas-meta.
-# For hvert repo med upushede commits vises commitene, og så åpnes repoet i gitui. Når du lukker
-# gitui (q), går skriptet videre til neste repo. Repoer uten upushede commits hoppes over.
+# For hvert repo med upushede commits vises commitene, og du velger:
+#   Enter  åpner repoet i gitui, og du får spørsmålet på nytt når du lukker gitui
+#   a      approve: merker commitene som gjennomgått og går videre
+#   s      skip: går videre uten å merke noe, så repoet kommer med igjen neste gang
+#   q      avslutter
+#
+# Approve lagrer HEAD i den lokale refen refs/approved/<branch>, som git push ikke tar med.
+# Repoer der alt er approved, hoppes over. Kommer det nye commits etterpå, vises bare de nye.
+# Angre en approve med: git update-ref -d refs/approved/<branch>
 #
 # Bruk (fra hvor som helst):
 #   scripts/gjennomga-upushet.sh                     # alle repoene, også metarepoet
@@ -23,28 +30,85 @@ else
   while IFS= read -r repo; do kandidater+=("$repo"); done < <(jq -r '.projects | keys[]' .meta.yaml)
 fi
 
+approved_ref() {
+  local branch
+  branch=$(git -C "$1" symbolic-ref --short -q HEAD) || return 1
+  echo "refs/approved/$branch"
+}
+
+# Skriver ut commiten de nye commitene skal vises fra: den approvede hvis den ligger
+# mellom upstream og HEAD, ellers upstream
+vis_fra() {
+  local ref approved
+  if ref=$(approved_ref "$1") && approved=$(git -C "$1" rev-parse -q --verify "$ref") &&
+    git -C "$1" merge-base --is-ancestor '@{u}' "$approved" 2>/dev/null &&
+    git -C "$1" merge-base --is-ancestor "$approved" HEAD; then
+    echo "$approved"
+  else
+    git -C "$1" rev-parse '@{u}'
+  fi
+}
+
 repoer=()
+ferdige=()
 for repo in "${kandidater[@]}"; do
   [[ -e "$repo/.git" ]] || continue
-  [[ -n "$(git -C "$repo" log --oneline '@{u}..HEAD' 2>/dev/null)" ]] && repoer+=("$repo")
+  [[ -n "$(git -C "$repo" log --oneline '@{u}..HEAD' 2>/dev/null)" ]] || continue
+  if [[ "$(vis_fra "$repo")" == "$(git -C "$repo" rev-parse HEAD)" ]]; then
+    ferdige+=("$repo")
+  else
+    repoer+=("$repo")
+  fi
 done
 
+[[ ${#ferdige[@]} -gt 0 ]] && echo "Allerede approved: ${ferdige[*]}"
+
 if [[ ${#repoer[@]} -eq 0 ]]; then
-  echo "Ingen upushede commits."
+  echo "Ingen upushede commits å gå gjennom."
   exit 0
 fi
+
+vis() {
+  local repo=$1 fra
+  fra=$(vis_fra "$repo")
+  if [[ "$fra" != "$(git -C "$repo" rev-parse '@{u}')" ]]; then
+    echo "Approved til ${fra:0:7}. Nye commits:"
+  fi
+  git -C "$repo" --no-pager log --oneline --stat "$fra..HEAD"
+}
 
 for i in "${!repoer[@]}"; do
   repo=${repoer[$i]}
   navn=$([[ "$repo" == . ]] && basename "$PWD" || echo "$repo")
   echo
   echo "━━ $navn ($((i + 1))/${#repoer[@]})"
-  git -C "$repo" --no-pager log --oneline --stat '@{u}..HEAD'
-  printf "Enter åpner gitui, s hopper over, q avslutter: "
-  read -r svar < /dev/tty || { echo; echo "Trenger en terminal for å spørre." >&2; exit 1; }
-  case "$svar" in
-    q) exit 0 ;;
-    s) continue ;;
-    *) (cd "$repo" && gitui) ;;
-  esac
+  vis "$repo"
+  head=$(git -C "$repo" rev-parse HEAD)
+  while true; do
+    printf "Enter: åpne i gitui · a: approve · s: skip · q: quit › "
+    read -r svar || { echo; exit 1; }
+    case "$svar" in
+      q) exit 0 ;;
+      s) break ;;
+      a)
+        if ! ref=$(approved_ref "$repo"); then
+          echo "HEAD er ikke på en branch, så $navn kan ikke approves."
+          continue
+        fi
+        if git -C "$repo" update-ref -m "approved i review-unpushed" "$ref" "$head"; then
+          echo "✓ approved $navn til ${head:0:7}"
+          break
+        fi
+        echo "Fikk ikke lagret approve i $navn."
+        ;;
+      *)
+        (cd "$repo" && gitui)
+        if [[ "$(git -C "$repo" rev-parse HEAD)" != "$head" ]]; then
+          echo "HEAD er endret i gitui:"
+          vis "$repo"
+          head=$(git -C "$repo" rev-parse HEAD)
+        fi
+        ;;
+    esac
+  done
 done
