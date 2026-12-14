@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 #
 # Går gjennom upushede commits ett repo om gangen i gitui, i repoene som er sjekket ut i sas-meta.
-# For hvert repo med upushede commits vises commitene, og du velger:
-#   Enter  åpner repoet i gitui, og du får spørsmålet på nytt når du lukker gitui
-#   a      approve: merker commitene som gjennomgått og går videre
-#   s      skip: går videre uten å merke noe, så repoet kommer med igjen neste gang
-#   q      avslutter
+# For hvert repo med upushede commits vises commitene, og repoet åpnes i gitui. Når du lukker
+# gitui, velger du med én tast:
+#   a  approve: merker commitene som gjennomgått og går videre
+#   s  skip: går videre uten å merke noe, så repoet kommer med igjen neste gang
+#   g  åpner gitui igjen
+#   q  avslutter
 #
 # Approve lagrer HEAD i den lokale refen refs/approved/<branch>, som git push ikke tar med.
 # Repoer der alt er approved, hoppes over. Kommer det nye commits etterpå, vises bare de nye.
@@ -84,9 +85,20 @@ for i in "${!repoer[@]}"; do
   echo "━━ $navn ($((i + 1))/${#repoer[@]})"
   vis "$repo"
   head=$(git -C "$repo" rev-parse HEAD)
+  apne_gitui=true
   while true; do
-    printf "Enter: åpne i gitui · a: approve · s: skip · q: quit › "
-    read -r svar || { echo; exit 1; }
+    if $apne_gitui; then
+      (cd "$repo" && gitui)
+      if [[ "$(git -C "$repo" rev-parse HEAD)" != "$head" ]]; then
+        echo "HEAD er endret i gitui:"
+        vis "$repo"
+        head=$(git -C "$repo" rev-parse HEAD)
+      fi
+    fi
+    apne_gitui=false
+    printf "a: approve · s: skip · g: gitui · q: quit › "
+    read -r -n 1 svar || { echo; exit 1; }
+    echo
     case "$svar" in
       q) exit 0 ;;
       s) break ;;
@@ -101,14 +113,7 @@ for i in "${!repoer[@]}"; do
         fi
         echo "Fikk ikke lagret approve i $navn."
         ;;
-      *)
-        (cd "$repo" && gitui)
-        if [[ "$(git -C "$repo" rev-parse HEAD)" != "$head" ]]; then
-          echo "HEAD er endret i gitui:"
-          vis "$repo"
-          head=$(git -C "$repo" rev-parse HEAD)
-        fi
-        ;;
+      g) apne_gitui=true ;;
     esac
   done
 done
