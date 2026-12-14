@@ -62,11 +62,6 @@ prepush-review:
 push:
     @meta exec git push
 
-# følger GitHub Actions for siste push i repoene du har pushet til den siste timen, eller i repoene du nevner (. er metarepoet), og sier fra når de er ferdige
-[group('Git')]
-watch-actions *repoer:
-    @{{ justfile_directory() }}/scripts/folg-actions.sh {{ repoer }}
-
 # forkaster unstaged endringer i trackede filer i alle repoene (git checkout .)
 [group('Git')]
 regret:
@@ -181,11 +176,11 @@ idea-git:
     echo "Registrerte $(grep -c 'PROJECT_DIR' .idea/vcs.xml) repoer i .idea/vcs.xml. Åpne prosjektet på nytt i IntelliJ hvis endringen ikke vises."
 
 # setter opp alt for IntelliJ i alle repoene: SQL-kodehjelp og datakilder, navnekonvensjoner og norsk ordbok
-[group('beta: Eirik eksperimenterer')]
+[group('Verktøy')]
 idea *repoer: (idea-sql repoer) (idea-navnekonvensjoner repoer) (idea-ordbok repoer)
 
 # setter opp SQL-kodehjelp i IntelliJ fra Flyway-migreringene og datakilder mot dev og prod i alle repoene
-[group('beta: Eirik eksperimenterer')]
+[group('Verktøy')]
 idea-sql *repoer:
     @node {{ justfile_directory() }}/scripts/idea-oppsett/index.mjs sql {{ repoer }}
 
@@ -204,3 +199,8 @@ idea-ordbok *repoer:
 [positional-arguments]
 db app miljo='dev' *flagg:
     @node {{ justfile_directory() }}/scripts/idea-oppsett/index.mjs proxy "$@"
+
+# følger GitHub Actions for siste push i repoene du har pushet til den siste timen, eller i repoene du nevner (. er metarepoet), og sier fra når de er ferdige
+[group('beta: Eirik eksperimenterer')]
+watch-actions *repoer:
+    @{{ justfile_directory() }}/scripts/folg-actions.sh {{ repoer }}
