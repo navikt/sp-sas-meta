@@ -31,8 +31,28 @@ maks_gh_feil=3
 siste_push_innen=3600
 
 # Repoene følges parallelt, så en lås hindrer at stemmene snakker i munnen på hverandre
-las=$(mktemp -d)/las
-trap 'rm -rf "$(dirname "$las")"' EXIT
+tmp=$(mktemp -d)
+las="$tmp/las"
+trap 'rm -rf "$tmp"' EXIT
+
+navn() {
+  [[ "$1" == . ]] && basename "$PWD" || echo "$1"
+}
+
+# Skriver ut resultatet for repo nummer $1 sammen med repoene som ikke er ferdige ennå
+vis_resultat() {
+  local i gjenstaende=()
+  until mkdir "$tmp/ferdiglas" 2>/dev/null; do sleep 0.1; done
+  cat "$tmp/ut.$1"
+  touch "$tmp/ferdig.$1"
+  for i in "${!repoer[@]}"; do
+    [[ -e "$tmp/ferdig.$i" ]] || gjenstaende+=("$(navn "${repoer[$i]}")")
+  done
+  if [[ ${#gjenstaende[@]} -gt 0 ]]; then
+    echo "  … venter på ${#gjenstaende[@]}: ${gjenstaende[*]}"
+  fi
+  rmdir "$tmp/ferdiglas"
+}
 
 si() {
   [[ -z "${STILLE:-}" ]] && command -v say >/dev/null || return 0
@@ -56,19 +76,21 @@ sist_pushet() {
 
 folg() {
   local repo=$1 sha=$2 navn kjoringer ventet=0 feilet gh_feil=0 antall ferdig_sist=-1 gh_logg
-  navn=$([[ "$repo" == . ]] && basename "$PWD" || echo "$repo")
-  gh_logg=$(mktemp "$(dirname "$las")/gh.XXXXXX")
+  navn=$(navn "$repo")
+  gh_logg=$(mktemp "$tmp/gh.XXXXXX")
 
   while true; do
-    if ! kjoringer=$(cd "$repo" && gh run list --commit "$sha" --json status,conclusion,workflowName,url 2>"$gh_logg"); then
+    if ! kjoringer=$(cd "$repo" && gh run list --commit "$sha" --json status,conclusion,workflowName,url,event 2>"$gh_logg"); then
       if (( ++gh_feil >= maks_gh_feil )); then
         echo "✗ $navn: gh feilet"
         while IFS= read -r linje; do echo "    │ $linje"; done < "$gh_logg"
-        si "$navn feil"
+        stemme="$navn feil"
         return 1
       fi
     else
       gh_feil=0
+      # Dependabot Updates (event dynamic) startes av Dependabot, ikke av pushen
+      kjoringer=$(jq '[.[] | select(.event != "dynamic")]' <<< "$kjoringer")
       antall=$(jq length <<< "$kjoringer")
       if (( antall == 0 )); then
         if (( ventet >= vent_paa_start )); then
@@ -89,12 +111,12 @@ folg() {
 
   feilet=$(jq -r '.[] | select(.conclusion | IN("success", "skipped", "neutral") | not) | "\(.workflowName) (\(.conclusion)): \(.url)"' <<< "$kjoringer")
   if [[ -z "$feilet" ]]; then
-    echo "✓ $navn ($(jq -r '[.[].workflowName] | join(", ")' <<< "$kjoringer"))"
-    si "$navn grønn"
+    echo "✓ $navn ($(jq -r '[.[].workflowName] | unique | join(", ")' <<< "$kjoringer"))"
+    stemme="$navn grønn"
   else
     echo "✗ $navn"
     while IFS= read -r linje; do echo "    │ $linje"; done <<< "$feilet"
-    si "$navn rød"
+    stemme="$navn rød"
     return 1
   fi
 }
@@ -121,11 +143,20 @@ if [[ ${#repoer[@]} -eq 0 ]]; then
   exit 0
 fi
 
-echo "Følger: ${repoer[*]}"
+visningsnavn=()
+for repo in "${repoer[@]}"; do visningsnavn+=("$(navn "$repo")"); done
+echo "Følger ${#repoer[@]}: ${visningsnavn[*]}"
 
 pider=()
 for i in "${!repoer[@]}"; do
-  folg "${repoer[$i]}" "${shaer[$i]}" &
+  {
+    stemme=""
+    folg "${repoer[$i]}" "${shaer[$i]}" > "$tmp/ut.$i"
+    status=$?
+    vis_resultat "$i"
+    [[ -n "$stemme" ]] && si "$stemme"
+    exit $status
+  } &
   pider+=($!)
 done
 
