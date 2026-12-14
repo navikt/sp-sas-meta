@@ -156,6 +156,10 @@ _Unngå_: Sum andre ytelser, andre ytelser-grad
 
 ### Saksbehandling
 
+**Speil**:
+Hele saksbehandlingssystemet for sykepenger som skal erstatte Infotrygd: tjenestene som henter fakta, vurderer vilkår og beregner, og skjermbildet saksbehandler bruker. Når bare skjermbildet er ment, skriv speil-appen.
+_Unngå_: Ny løsning, Spleis (Spleis er én av tjenestene)
+
 **Behandling**:
 Én vurdering av en vedtaksperiode i Spleis. Den ender i vedtak, avslag eller forkasting. En vedtaksperiode kan ha flere behandlinger, for eksempel når den revurderes. Spleis eier behandlingen, og andre tjenester refererer til den med ID-en Spleis har gitt den.
 _Unngå_: Generasjon, Spesialist-behandling
@@ -207,6 +211,33 @@ _Unngå_: Hjemmel, ledd og punktum (bruk avsnitt og setning), subsumsjon
 **Fullmakt**:
 En aktiv rett en person har gitt en annen person til å representere seg overfor Nav på temaet sykepenger, enten bare med innsyn eller også med rett til å søke og klage. Fullmakt er ikke vergemål eller fremtidsfullmakt.
 _Unngå_: Representasjon (dekker også vergemål), fullmaktsforhold
+
+### Saksbehandlingsnivåer
+
+**Saksbehandlingsnivå**:
+Hvor mye Speil gjør selv og hvor mye saksbehandler gjør når ett vilkår, én beregning eller ett faktum avklares, fra nivå 5 (Speil gjør alt) til nivå 1 (saksbehandler vurderer selv). Ett vilkår kan støtte flere nivåer samtidig. Nivå 1–4 er saksbehandlerhandlinger.
+_Unngå_: Automatiseringsgrad, automatiseringsnivå
+
+**Nivå 5 – automatisk innhenting**:
+Speil henter fakta når kilden melder om en endring, og vurderer vilkåret automatisk.
+_Unngå_: Helautomatisk (sier ikke hvem som henter fakta)
+
+**Nivå 4 – ny innhenting**:
+Saksbehandler ber Speil hente fakta på nytt fra kilden. Vilkårsvurderingen skjer automatisk.
+
+**Nivå 3 – valg av avklart faktum**:
+Saksbehandler velger et annet avklart faktum enn det Speil brukte. Vilkårsvurderingen skjer automatisk.
+
+**Nivå 2 – endring av fakta**:
+Saksbehandler korrigerer fakta som Speil har hentet inn. Vilkårsvurderingen skjer automatisk.
+_Unngå_: Overstyring (endringer i Spleis' tidslinje)
+
+**Nivå 1 – manuell vurdering**:
+Saksbehandler vurderer et vilkår eller en beregning selv, enten Speil har vurdert det eller ikke.
+
+**Avklart faktum**:
+Et faktum fra en kilde Speil allerede har mottatt, som saksbehandler kan velge i stedet for det Speil brukte. Et avklart faktum skrives ikke inn av saksbehandler.
+_Unngå_: Valgt dokument, alternativ kilde
 
 ### Dialogmeldinger
 

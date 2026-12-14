@@ -89,6 +89,10 @@ A list of testing decisions that were made. Include:
 - Which modules will be tested
 - Prior art for the tests (i.e. similar types of tests in the codebase)
 
+## Saksbehandlingsnivåer
+
+The result from `saksbehandlingsnivaer`: for every faktum, vilkår and beregning, the levels built now, the goal level, what happens when the automation falls short, and the reasoning in kost, nytte and prioritering. If the conversation never asked, list it under `Andre merknader` as an open question.
+
 ## Varsler og melding om vedtak
 
 The result from `after-grilling`: every new or changed varsel and every change to melding om vedtak, with when it applies, the text or what it must say, and who writes and approves it. Write "Ingen endringer" for a part the conversation settled as unchanged. If the conversation never asked, list it under `Andre merknader` as an open question.
