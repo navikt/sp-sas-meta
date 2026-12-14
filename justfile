@@ -42,6 +42,11 @@ list-uncommitted-changes:
 show-unpushed-commits *repoer:
     @meta {{ if repoer == "" { "" } else { "--include " + replace(replace_regex(repoer, '/\S*', ''), " ", ",") } }} --sequential exec -- sh -c 'git --no-pager log --patch --stat "@{u}..HEAD" 2>/dev/null || true'
 
+# går gjennom upushede commits ett repo om gangen i gitui, i alle repoene, også metarepoet, eller bare i repoene du nevner (. er metarepoet)
+[group('Git')]
+review-unpushed *repoer:
+    @{{ justfile_directory() }}/scripts/gjennomga-upushet.sh {{ repoer }}
+
 # viser upushede commits repo for repo og spør om hvert repo skal pushes
 [group('Git')]
 prepush-review:
