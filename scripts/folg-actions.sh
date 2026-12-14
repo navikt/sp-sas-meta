@@ -27,8 +27,15 @@ intervall=15
 vent_paa_start=90
 siste_push_innen=3600
 
+# Repoene følges parallelt, så en lås hindrer at stemmene snakker i munnen på hverandre
+las=$(mktemp -d)/las
+trap 'rm -rf "$(dirname "$las")"' EXIT
+
 si() {
-  [[ -z "${STILLE:-}" ]] && command -v say >/dev/null && say -v Nora "$1" &
+  [[ -z "${STILLE:-}" ]] && command -v say >/dev/null || return 0
+  until mkdir "$las" 2>/dev/null; do sleep 0.2; done
+  say -v Nora "$1"
+  rmdir "$las"
 }
 
 # Skriver ut sha-en fra siste push hvis den var innen tidsgrensen
