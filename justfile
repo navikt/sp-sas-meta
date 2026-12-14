@@ -57,6 +57,11 @@ prepush-review:
 push:
     @meta exec git push
 
+# følger GitHub Actions for siste push i repoene du har pushet til den siste timen, eller i repoene du nevner (. er metarepoet), og sier fra når de er ferdige
+[group('Git')]
+watch-actions *repoer:
+    @{{ justfile_directory() }}/scripts/folg-actions.sh {{ repoer }}
+
 # forkaster unstaged endringer i trackede filer i alle repoene (git checkout .)
 [group('Git')]
 regret:
