@@ -70,7 +70,7 @@ echo
 $dry_run && exit 0
 
 if ! $assume_yes; then
-  read -r -p "Pushe ${#repoer[@]} repoer? [y/N] " svar
+  read -r -p "Push ${#repoer[@]} repoer? [y/N] " svar
   [[ "$svar" =~ ^[yYjJ]$ ]] || { echo "Avbrutt."; exit 1; }
 fi
 
