@@ -5,6 +5,7 @@
 # For hvert repo pushes commiten i refs/approved/<branch> til upstream-branchen, ikke HEAD.
 # Commits som er laget etter approve, blir derfor liggende upushet. Repoer der approve ikke
 # lenger ligger mellom upstream og HEAD, for eksempel etter amend eller rebase, hoppes over.
+# Er approve allerede pushet på annen måte, for eksempel med just push, slettes refen.
 # Etter en vellykket push slettes approve-refen.
 #
 # Bruk (fra hvor som helst):
@@ -34,6 +35,10 @@ if [[ ${#kandidater[@]} -eq 0 ]]; then
   while IFS= read -r repo; do kandidater+=("$repo"); done < <(jq -r '.projects | keys[]' .meta.yaml)
 fi
 
+navn() {
+  [[ "$1" == . ]] && basename "$PWD" || echo "$1"
+}
+
 repoer=()
 shaer=()
 for repo in "${kandidater[@]}"; do
@@ -41,10 +46,14 @@ for repo in "${kandidater[@]}"; do
   branch=$(git -C "$repo" symbolic-ref --short -q HEAD) || continue
   approved=$(git -C "$repo" rev-parse -q --verify "refs/approved/$branch") || continue
   upstream=$(git -C "$repo" rev-parse -q --verify '@{u}') || continue
-  [[ "$approved" != "$upstream" ]] || continue
+  # Allerede pushet, for eksempel med just push, så refen trengs ikke lenger
+  if git -C "$repo" merge-base --is-ancestor "$approved" "$upstream"; then
+    $dry_run || git -C "$repo" update-ref -d "refs/approved/$branch" "$approved"
+    continue
+  fi
   if ! git -C "$repo" merge-base --is-ancestor "$upstream" "$approved" ||
     ! git -C "$repo" merge-base --is-ancestor "$approved" HEAD; then
-    echo "Hopper over $repo: commitene er endret etter approve. Kjør review-unpushed på nytt."
+    echo "Hopper over $(navn "$repo"): commitene er endret etter approve. Kjør review-unpushed på nytt."
     continue
   fi
   repoer+=("$repo")
@@ -58,9 +67,8 @@ fi
 
 for i in "${!repoer[@]}"; do
   repo=${repoer[$i]}
-  navn=$([[ "$repo" == . ]] && basename "$PWD" || echo "$repo")
   echo
-  echo "━━ $navn → $(git -C "$repo" rev-parse --abbrev-ref '@{u}')"
+  echo "━━ $(navn "$repo") → $(git -C "$repo" rev-parse --abbrev-ref '@{u}')"
   git -C "$repo" --no-pager log --oneline "@{u}..${shaer[$i]}"
   igjen=$(git -C "$repo" rev-list --count "${shaer[$i]}..HEAD")
   [[ "$igjen" -eq 0 ]] || echo "($igjen $([[ "$igjen" -eq 1 ]] && echo commit || echo commits) etter approve blir liggende)"
@@ -83,10 +91,10 @@ for i in "${!repoer[@]}"; do
   maal=$(git -C "$repo" config "branch.$branch.merge")
   if git -C "$repo" push -q "$remote" "$sha:$maal"; then
     git -C "$repo" update-ref -d "refs/approved/$branch" "$sha"
-    echo "✓ $repo"
+    echo "✓ $(navn "$repo")"
   else
-    echo "✗ $repo"
-    feilet+=("$repo")
+    echo "✗ $(navn "$repo")"
+    feilet+=("$(navn "$repo")")
   fi
 done
 
