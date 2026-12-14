@@ -42,16 +42,6 @@ list-uncommitted-changes:
 show-unpushed-commits *repoer:
     @meta {{ if repoer == "" { "" } else { "--include " + replace(replace_regex(repoer, '/\S*', ''), " ", ",") } }} --sequential exec -- sh -c 'git --no-pager log --patch --stat "@{u}..HEAD" 2>/dev/null || true'
 
-# går gjennom upushede commits ett repo om gangen i gitui og lar deg approve dem, i alle repoene, også metarepoet, eller bare i repoene du nevner (. er metarepoet)
-[group('Git')]
-review-unpushed *repoer:
-    @{{ justfile_directory() }}/scripts/gjennomga-upushet.sh {{ repoer }}
-
-# pusher det som er approved med review-unpushed, i alle repoene, også metarepoet, eller bare i repoene du nevner (. er metarepoet). Tar --dry-run og --yes
-[group('Git')]
-push-approved *args:
-    @{{ justfile_directory() }}/scripts/push-approved.sh {{ args }}
-
 # viser upushede commits repo for repo og spør om hvert repo skal pushes
 [group('Git')]
 prepush-review:
@@ -204,6 +194,16 @@ idea-ordbok *repoer:
 [positional-arguments]
 db app miljo='dev' *flagg:
     @node {{ justfile_directory() }}/scripts/idea-oppsett/index.mjs proxy "$@"
+
+# går gjennom upushede commits ett repo om gangen i gitui og lar deg approve dem, i alle repoene, også metarepoet, eller bare i repoene du nevner (. er metarepoet)
+[group('beta: Eirik eksperimenterer')]
+review-unpushed *repoer:
+    @{{ justfile_directory() }}/scripts/gjennomga-upushet.sh {{ repoer }}
+
+# pusher det som er approved med review-unpushed, i alle repoene, også metarepoet, eller bare i repoene du nevner (. er metarepoet). Tar --dry-run og --yes
+[group('beta: Eirik eksperimenterer')]
+push-approved *args:
+    @{{ justfile_directory() }}/scripts/push-approved.sh {{ args }}
 
 # følger GitHub Actions for siste push i repoene du har pushet til den siste timen, eller i repoene du nevner (. er metarepoet), og sier fra når de er ferdige
 [group('beta: Eirik eksperimenterer')]
