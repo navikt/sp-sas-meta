@@ -12,6 +12,7 @@ Code review påpeker avvik i ny og endret kode, ikke i gammel kode som endringen
 
 - **YAGNI.** Vi skriver ikke kode for noe vi kanskje trenger senere. Abstraksjoner, konfigurasjon, kolonner og indekser kommer når det finnes en konkret bruk for dem.
 - **Ingen preoptimalisering.** Vi optimaliserer når vi har målt et problem, ikke på forhånd.
+- **Ingen standardverdier på parametere i produksjonskode.** Kallet oppgir hvert argument eksplisitt. Da ser du alle verdiene der funksjonen kalles, og en ny parameter tvinger deg til å ta stilling til den hos hver som kaller. Unntaket er når et tredjepartsbibliotek kaller koden med refleksjon og en standardverdi er eneste praktiske løsning, for eksempel en deserialiseringstype for Jackson der et manglende felt skal få en verdi. Testkode kan bruke standardverdier, se `lag*`-funksjonene under [Tester](#tester).
 
 ## Arkitektur
 
@@ -37,7 +38,7 @@ Code review påpeker avvik i ny og endret kode, ikke i gammel kode som endringen
 
 ## Penger og desimaltall
 
-- **Desimaltall er `BigDecimal`.** Bruk `BigDecimal` for penger, satser, prosenter og alle andre desimaltall, i domenet og i typene vi serialiserer og deserialiserer, uansett hvor dataene kommer fra. Vi bruker aldri `Double` eller `Float`, fordi de gir avrundingsfeil (IEEE 754 rounding error). Heltall er `Int`, med mindre verdien kan bli større enn en milliard. Da er den `Long`.
+- **Desimaltall er `BigDecimal`.** Bruk `BigDecimal` for penger, satser, prosenter og alle andre desimaltall, i domenet og i typene vi serialiserer og deserialiserer, uansett hvor dataene kommer fra. Vi bruker aldri `Double` eller `Float`, fordi de gir avrundingsfeil (IEEE 754 rounding error). Det gjelder også literaler som `0.1` og `1e3`. Lag en `BigDecimal` fra en streng, med `BigDecimal("0.1")` eller `"0.1".toBigDecimal()`, aldri med `BigDecimal(0.1)`, som gir `0.1000000000000000055511151231257827…`. Heltall er `Int`, med mindre verdien kan bli større enn en milliard. Da er den `Long`.
 - **Krever en tredjeparts-API `Double` eller `Float`, konverterer vi i kallet.** Noen API-er har `double` eller `float` i signaturen, for eksempel `DistributionSummary.record(double)` i Micrometer. Der gjør vi om fra `BigDecimal` med `toDouble()` eller `toFloat()` i selve kallet, aldri før.
 - **Sammenlign med `compareTo`.** I Kotlin kaller `==` `equals`, som også sammenligner skalaen, så `1.0` og `1.00` er ulike. Bruk `compareTo`, `<`, `>=` eller `signum()`.
 - **Avrund én gang, med valgt skala og avrundingsregel.** `divide` og `setScale` får alltid skala og `RoundingMode`. Regn med full presisjon underveis og avrund først når resultatet lagres eller sendes ut, slik `VedtakFattetRiver` i sp-forsikring gjør.
@@ -82,6 +83,10 @@ Vi bruker ofte taktisk domenedrevet design (taktisk DDD). Det er ikke et krav, m
 
 - **Bruk sp-libs før du skriver eget.** Finnes det en modul i `sp-libs/` (for eksempel `outbox`, `leader-election`, `postgres`, `logging` eller `testing`), bruk den i stedet for en egen variant i appen.
 
+## Verktøy
+
+- **Node-repoer bruker pnpm.** Installer og kjør pakker med `pnpm` og `pnpm dlx`, aldri med `npm` eller `npx`. pnpm gir bedre vern mot angrep i forsyningskjeden, som har rammet npm-økosystemet mye den siste tida.
+
 ## API
 
 - **Feil returneres som Problem Details.** Feilsvar følger RFC 9457 med `type`, `title`, `status` og `detail`, slik `ApiHttpProblemDetails` i spesialist og `ProblemResponse` i sp-forsikring gjør.
@@ -99,7 +104,7 @@ Vi bruker ofte taktisk domenedrevet design (taktisk DDD). Det er ikke et krav, m
 - **Mellomnivået brukes når E2E blir for tungt.** Har appen mange og store integrasjoner, eller må testen kontrollere delte ressurser, kan det lønne seg å teste mellom E2E og domenet, med fakes og `InMemory*Repository` for resten. I onion-arkitektur har hver infrastrukturmodul tester mot en ekte instans av sin egen integrasjon, for eksempel ekte Kafka bak Kafka-modulen, mens de andre integrasjonene er fakes. Spesialist gjør dette.
 - **Postgres og Kafka i tester kommer fra sp-libs.** `TestDatabase` og `TestKafka` bruker serverne i `TEST_POSTGRES_JDBC_URL` og `TEST_KAFKA_BOOTSTRAP_SERVERS` når variablene er satt, og starter bare testcontainere når de mangler. Da kan testene kjøre i sandkassen til en kodeagent, der Docker ikke er tilgjengelig. Mange repoer bruker fortsatt `postgres-testdatabaser` (`DatabaseContainers`) fra tbd-libs eller egne testcontainere. Bytt dem ut når du likevel endrer repoet, som i spock. Det trengs ingen egen ticket.
 - **Ikke bruk mockk eller Mockito.** Test mot ekte instanser eller fakes. Mock-biblioteker brukes bare der koden avhenger av legacy-kode som det er utenfor scope å endre.
-- **Testdata lages med `lag*`-funksjoner.** En fixture som `lagForsikringsvurdering(...)` har standardverdier for alt, og testen overstyrer bare det den handler om.
+- **Testdata lages med `lag*`-funksjoner.** En fixture som `lagForsikringsvurdering(...)` har standardverdier for alt, og testen overstyrer bare det den handler om. Kaller testen produksjonskode der standardverdier ville gjort testen kortere, lager testen en egen funksjon med standardverdier som delegerer til produksjonskoden.
 - **Alle ID-er genereres.** Hardkod ikke identitetsnumre, organisasjonsnumre, Nav-identer, UUID-er eller andre ID-er. Bruk hjelpefunksjonene i `sp-libs/testing`, som `lagIdentitetsnummer()`, `lagOrganisasjonsnummer()` og `lagNavIdent()`. Andre verdier som skal genereres, lages med Datafaker.
 
 ## Rapiden
