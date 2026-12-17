@@ -212,6 +212,16 @@ _Unngå_: Hjemmel, ledd og punktum (bruk avsnitt og setning), subsumsjon
 En aktiv rett en person har gitt en annen person til å representere seg overfor Nav på temaet sykepenger, enten bare med innsyn eller også med rett til å søke og klage. Fullmakt er ikke vergemål eller fremtidsfullmakt.
 _Unngå_: Representasjon (dekker også vergemål), fullmaktsforhold
 
+### Speilvakt
+
+**Speilvakt**:
+Vaktordningen i teamet som hjelper coachene for sykepenger med spørsmål og feil i Speil. Ordet brukes også om dem som har vakt.
+_Unngå_: Red team
+
+**Vaktsak**:
+En henvendelse fra en coach til speilvakt om en feil eller et spørsmål. En vaktsak gjelder ofte en sykepengesak, men er ikke den saken.
+_Unngå_: Sak (alene), innmelding, red team-sak
+
 ### Saksbehandlingsnivåer
 
 **Saksbehandlingsnivå**:
