@@ -154,6 +154,10 @@ agent modell='claude-opus-5.5' *copilot-flagg:
     else
         echo "Fant ikke Docker. Starter uten Kafka og Postgres for tester."
     fi
+    # pnpm 12 tar store-låsen i $XDG_RUNTIME_DIR, som er skrivebeskyttet i cplt (navikt/cplt#1347)
+    xdg_runtime="$HOME/.cache/cplt-xdg-runtime"
+    mkdir -p -m 700 "$xdg_runtime"
+    export XDG_RUNTIME_DIR="$xdg_runtime"
     exec cplt "${cplt_flagg[@]}" -- "${copilot_flagg[@]}" {{ copilot-flagg }}
 
 # registrerer metarepoet og alle klonede repoer som Git-røtter i IntelliJ, så commit og push virker i alle (uten Gradle-import)
