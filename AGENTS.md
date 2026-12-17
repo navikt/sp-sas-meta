@@ -26,9 +26,17 @@ Følg [gitmoji-commit](.github/skills/gitmoji-commit/SKILL.md) når du skriver c
 
 Push aldri. Brukeren pusher selv, og du skal heller ikke foreslå å pushe.
 
+## Miljø og verktøy
+
+- Søk og les innenfor sas-meta og din egen hjemmemappe. Søk fra rota av filsystemet bare når det er strengt nødvendig, og les aldri i `/root`.
+- I cplt-sandkassen har du ikke tilgang til Git-hookene. Kjør Gradle med `-x addKtlintFormatGitPreCommitHook` når bygget har denne tasken.
+- Valider Nais-manifester som skal deployes, med `nais validate -vv`. Det rendrer og validerer dem, se [Nais-dokumentasjonen om templating](https://doc.nais.io/build/how-to/templating/).
+
 ## Lærdom
 
 Skriv lærdom som skal gjelde senere økter, inn i repoet: konvensjoner i `AGENTS.md` eller en skill, domenekunnskap i `GLOSSARY.md` eller en ADR. Copilot-minne er skrudd av for sas-meta, så bruk aldri `store_memory` eller `vote_memory`.
+
+Når en oppgave innfører et nytt fagbegrep, vurder å legge det inn i `GLOSSARY.md`.
 
 ## Team
 
