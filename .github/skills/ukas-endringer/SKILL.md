@@ -31,23 +31,25 @@ Les hele filen. Seksjonene er:
 
 Commits som innfører eller retter noe (✨, 🐛, 🚀, 🔒️ og lignende), har med første setning av brødteksten. Den forklarer ofte hvorfor endringen betyr noe for brukerne.
 
-Ferdig når du har lest alle seksjonene og vet hvilke epics som hadde mest framdrift.
+Ferdig når du har lest alle seksjonene og vet hva som ble ferdig i uka.
 
 ## 2. Velg hva som skal med
 
-Vekt etter hva leseren bryr seg om, ikke etter antall commits:
+Vekt etter hva leseren bryr seg om, ikke etter antall commits. Epics er ikke en egen kategori i meldingen: om noe ble laget som en epic eller ikke, er tilfeldig. Arbeid i en epic er likestilt med andre endringer og vurderes på samme måte.
 
-- **Epics**: alle epics med lukkede tickets eller vesentlig arbeid. Én linje om hva som ble mulig eller ferdig, og framdriften som «10 av 12 oppgaver ferdig». Nevn ny epic eller lukket epic, og gjerne det neste store steget fra «Gjenstår». Les specen med `gh issue view <n> -R navikt/sp-sas-issues` når tittelen alene ikke forteller hva epicen gir brukerne.
+- **Ferdig arbeid i en epic**: ta det med bare når noe faktisk ble ferdig og betyr noe for leseren, for eksempel at en del er i produksjon, at saksbehandlerne kan bruke noe nytt, eller at hele epicen er lukket. Påbegynt arbeid og framdrift som «2 av 7 oppgaver ferdig» skal ikke med. Les specen med `gh issue view <n> -R navikt/sp-sas-issues` når tittelen alene ikke forteller hva arbeidet gir brukerne.
 - **Andre funksjonelle endringer**: issues uten epic og commits uten issue som endrer hva saksbehandlere, sykmeldte eller arbeidsgivere ser eller får, for eksempel ✨- og 🐛-commits i speil, spleis og spesialist. Slå sammen commits om det samme.
 - **Tekniske endringer som betyr noe**: nye biblioteker og moduler, plattformbytter, sikkerhetsrettinger, endringer i drift og skalering, major-oppgraderinger og felles endringer i mange repoer. Forklar nytten med vanlige ord.
 
-Utelat minor- og patch-oppgraderinger, refaktoreringer uten synlig effekt, tester, README-rettinger og interne endringer i sas-meta, med mindre de er en del av noe større. Ferdig når hver epic i grunnlaget enten er med eller valgt bort med en grunn.
+Utelat minor- og patch-oppgraderinger, refaktoreringer uten synlig effekt, tester, README-rettinger, påbegynt arbeid og interne endringer i sas-meta, med mindre de er en del av noe større som ble ferdig. Ferdig når hver epic med aktivitet i grunnlaget enten er med eller valgt bort med en grunn.
 
 ## 3. Skriv meldingen
 
 Skriv på norsk bokmål og etter klarspråk-prinsippene. Bruk Slack-formatet `mrkdwn`: `*fet*` og `_kursiv_`. Markdown-overskrifter (`#`) og `**fet**` virker ikke i Slack. Meldingen har ingen lenker og ingen issuenumre.
 
-Meldingen skal være luftig: tom linje mellom hver epic og hver endring, og to tomme linjer over hver seksjonsoverskrift. Seksjonsoverskriftene «Epics», «Annet nytt for brukerne» og «Under panseret» er fete, og det er tittelen på hver epic også. Ingen punktlister.
+Meldingen skal være luftig: tom linje mellom hver endring, og to tomme linjer over hver seksjonsoverskrift. Seksjonsoverskriftene «Nytt for brukerne» og «Under panseret» er fete. Ingen punktlister.
+
+Sorter endringene i hver seksjon etter hvor viktige de er for leseren. Er en større leveranse ferdig, for eksempel at noe er satt i produksjon, kan du sette den først og gjøre den første setningen fet.
 
 Mal:
 
@@ -55,16 +57,9 @@ Mal:
 📰 *Ukas endringer i SAS – uke <ukenummer> (<fra>–<til>)*
 
 
-🚀 *Epics*
+✨ *Nytt for brukerne*
 
-*<Epicnavn på vanlig norsk>* – 10 av 12 oppgaver ferdig
-<hva som ble ferdig og hva det betyr>.
-
-*<Neste epic>* – 30 av 49 oppgaver ferdig
-<hva som ble ferdig og hva det betyr>.
-
-
-✨ *Annet nytt for brukerne*
+🚀 *<Større leveranse på vanlig norsk>*. <Hva det betyr for brukerne>.
 
 🐛 <endring>
 
@@ -79,9 +74,9 @@ Mal:
 🤖 <antall> automatiske avhengighetsoppdateringer<, og major-oppgraderinger av X og Y>.
 ```
 
-Hver endring under «Annet nytt for brukerne» og «Under panseret» starter med gitmojien som beskriver hva vi gjorde, slik commitene bruker den: ✨ ny funksjon, 🐛 feilretting, 💄 utseende, ⚡️ ytelse, 🔒️ sikkerhet, 🚀 slått på eller deployet, 🔥 fjernet, ♻️ omskrevet, 🔧 konfigurasjon og drift, 👷 bygg og CI, 🗃️ database, ⬆️ oppgradering. Én emoji per endring.
+Hver endring starter med gitmojien som beskriver hva vi gjorde, slik commitene bruker den: ✨ ny funksjon, 🐛 feilretting, 💄 utseende, ⚡️ ytelse, 🔒️ sikkerhet, 🚀 slått på eller deployet, 🔥 fjernet, ♻️ omskrevet, 🔧 konfigurasjon og drift, 👷 bygg og CI, 🗃️ database, ⬆️ oppgradering. Én emoji per endring.
 
-Gi epicene navn som en saksbehandler forstår: «Sykepengegrunnlaget fastsettes i en egen app», ikke tittelen på specen ordrett. Unngå appnavn der de ikke hjelper leseren; når du trenger dem, si hva appen gjør. Hold hver epic og hver endring til én eller to setninger, og hele meldingen til omtrent en skjermlengde.
+Beskriv arbeid fra en epic slik en saksbehandler forstår det: «Sykepengegrunnlaget fastsettes i en egen app», ikke tittelen på specen ordrett. Unngå appnavn der de ikke hjelper leseren; når du trenger dem, si hva appen gjør. Hold hver endring til én eller to setninger, og hele meldingen til omtrent en skjermlengde.
 
 Vis meldingen i en kodeblokk så brukeren kan kopiere den, og lagre den i `/tmp/changelog-<fra>.txt`. Avslutt svaret med kommandoen som kopierer filen til clipboardet fra en terminal utenfor sandkassen, med det faktiske filnavnet:
 
