@@ -6,7 +6,6 @@
     "sp-avslagsdager": "git@github.com:navikt/sp-avslagsdager.git",
     "sp-bakrommet": "git@github.com:navikt/sp-bakrommet.git",
     "sp-behovsakkumulator": "git@github.com:navikt/sp-behovsakkumulator.git",
-    "sp-bigquery-terraform": "git@github.com:navikt/sp-bigquery-terraform.git",
     "sp-data-analyse": "git@github.com:navikt/sp-data-analyse.git",
     "sp-dataprodukter": "git@github.com:navikt/sp-dataprodukter.git",
     "sp-dbt": "git@github.com:navikt/sp-dbt.git",
@@ -66,6 +65,7 @@
     "sp-spydig": "git@github.com:navikt/sp-spydig.git",
     "sp-sykepengegrunnlag": "git@github.com:navikt/sp-sykepengegrunnlag.git",
     "sp-sykepenger-web": "git@github.com:navikt/sp-sykepenger-web.git",
+    "sp-terraform": "git@github.com:navikt/sp-terraform.git",
     "sp-vedtaksfeed": "git@github.com:navikt/sp-vedtaksfeed.git",
     "sp-vilkarsproving": "git@github.com:navikt/sp-vilkarsproving.git",
     "tbd-libs": "git@github.com:navikt/tbd-libs.git"

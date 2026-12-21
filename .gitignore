@@ -8,7 +8,6 @@
 /sp-avslagsdager
 /sp-bakrommet
 /sp-behovsakkumulator
-/sp-bigquery-terraform
 /sp-data-analyse
 /sp-dataprodukter
 /sp-dbt
@@ -68,6 +67,7 @@
 /sp-spydig
 /sp-sykepengegrunnlag
 /sp-sykepenger-web
+/sp-terraform
 /sp-vedtaksfeed
 /sp-vilkarsproving
 /tbd-libs
