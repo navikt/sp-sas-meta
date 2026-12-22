@@ -205,10 +205,11 @@ idea-ordbok *repoer:
 db app miljo='dev' *flagg:
     @node {{ justfile_directory() }}/scripts/idea-oppsett/index.mjs proxy "$@"
 
-# går gjennom upushede commits ett repo om gangen i gitui og lar deg approve dem, i alle repoene, også metarepoet, eller bare i repoene du nevner (. er metarepoet)
+# går gjennom upushede commits ett repo om gangen i gitui og lar deg approve dem, i alle repoene, også metarepoet, eller bare i repoene du nevner (. er metarepoet). Kjører push-approved for de samme repoene etterpå, som spør før den pusher
 [group('beta: Eirik eksperimenterer')]
 review-unpushed *repoer:
     @{{ justfile_directory() }}/scripts/gjennomga-upushet.sh {{ repoer }}
+    @{{ justfile_directory() }}/scripts/push-approved.sh {{ repoer }}
 
 # pusher det som er approved med review-unpushed, i alle repoene, også metarepoet, eller bare i repoene du nevner (. er metarepoet). Tar --dry-run og --yes
 [group('beta: Eirik eksperimenterer')]
