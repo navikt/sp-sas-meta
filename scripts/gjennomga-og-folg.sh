@@ -5,8 +5,9 @@
 #
 # folg-actions.sh følger GitHub Actions i bakgrunnen. Hvert 15. sekund ser skriptet etter repoer med
 # upushede commits som ikke er approved. Når det har kommet nye, og ingenting har endret seg siden
-# forrige sjekk, starter gjennomga-upushet.sh av seg selv for de repoene, og etterpå push-approved.sh,
-# som spør før den pusher. Ventetiden gjør at gjennomgangen ikke starter midt i en serie commits.
+# forrige sjekk, sier skriptet hvilke repoer det gjelder, og starter gjennomga-upushet.sh av seg selv
+# for dem. Etterpå starter push-approved.sh, som spør før den pusher. Ventetiden gjør at
+# gjennomgangen ikke starter midt i en serie commits.
 # Pushene blir fulgt som andre pushes.
 #
 # Mens du går gjennom og pusher, holder folg-actions.sh igjen meldingene sine og sier dem når du er
@@ -59,11 +60,21 @@ while true; do
   naa=$(upushet)
   if [[ -n "$naa" && "$naa" != "$gjennomgatt" && "$naa" == "$forrige" ]]; then
     repoer=()
-    while read -r repo _; do repoer+=("$repo"); done <<< "$naa"
+    navn=()
+    while read -r repo _; do
+      repoer+=("$repo")
+      [[ "$repo" == . ]] && navn+=("$(basename "$PWD")") || navn+=("$repo")
+    done <<< "$naa"
+    # «a», «a and b», «a, b and c»
+    opplest=${navn[*]: -1}
+    if [[ ${#navn[@]} -gt 1 ]]; then
+      printf -v opplest '%s, ' "${navn[@]:0:${#navn[@]}-1}"
+      opplest="${opplest%, } and ${navn[*]: -1}"
+    fi
     touch "$PAUSEFIL"
     echo
-    echo "════ Unpushed commits in ${#repoer[@]} $([[ ${#repoer[@]} -eq 1 ]] && echo repo || echo repos)"
-    si "Unpushed commits to review"
+    echo "════ Unpushed commits in ${#repoer[@]} $([[ ${#repoer[@]} -eq 1 ]] && echo repo || echo repos): ${navn[*]}"
+    si "Unpushed commits to review in $opplest"
     scripts/gjennomga-upushet.sh "${repoer[@]}"
     scripts/push-approved.sh ${repoargs[@]+"${repoargs[@]}"}
     echo "════ Back to watching"
