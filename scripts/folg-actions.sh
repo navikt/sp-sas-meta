@@ -15,7 +15,9 @@
 #
 # Alle workflowene som startet for commiten, følges, ikke bare én. Et repo er grønt når alle
 # kjøringene er ferdige uten feil, og ingen nye har dukket opp på to sjekker etter hverandre.
-# Workflows som startes senere av workflow_run, for eksempel en egen deploy, kommer ikke med.
+# Deployen er med: i app-repoene er den en jobb i main-workflowen, og GitHub Pages-deployen
+# (pages-build-deployment) følges som en egen workflow. Kjøres samme workflow flere ganger for
+# commiten, teller bare den siste. Workflows som startes senere av workflow_run, kommer ikke med.
 # Feiler gh tre ganger på rad, for eksempel fordi du er logget ut, meldes repoet som feil.
 #
 # Bruk (fra hvor som helst):
@@ -80,7 +82,7 @@ folg() {
   gh_logg=$(mktemp "$tmp/gh.XXXXXX")
 
   while true; do
-    if ! kjoringer=$(cd "$repo" && gh run list --commit "$sha" --json status,conclusion,workflowName,url,event 2>"$gh_logg"); then
+    if ! kjoringer=$(cd "$repo" && gh run list --commit "$sha" --json status,conclusion,workflowName,url,createdAt 2>"$gh_logg"); then
       if (( ++gh_feil >= maks_gh_feil )); then
         echo "✗ $navn: gh failed"
         while IFS= read -r linje; do echo "    │ $linje"; done < "$gh_logg"
@@ -89,8 +91,10 @@ folg() {
       fi
     else
       gh_feil=0
-      # Dependabot Updates (event dynamic) startes av Dependabot, ikke av pushen
-      kjoringer=$(jq '[.[] | select(.event != "dynamic")]' <<< "$kjoringer")
+      # Dependabot Updates startes av Dependabot, ikke av pushen. Den har event dynamic, men det har
+      # også pages-build-deployment, så filtrer på navnet. Kjøres en workflow flere ganger for samme
+      # commit, for eksempel når Pages avbryter en kjøring og starter en ny, teller bare den siste.
+      kjoringer=$(jq '[.[] | select(.workflowName != "Dependabot Updates")] | group_by(.workflowName) | map(max_by(.createdAt))' <<< "$kjoringer")
       antall=$(jq length <<< "$kjoringer")
       if (( antall == 0 )); then
         if (( ventet >= vent_paa_start )); then
