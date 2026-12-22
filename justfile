@@ -220,3 +220,11 @@ push-approved *args:
 [group('beta: Eirik eksperimenterer')]
 watch-actions *repoer:
     @{{ justfile_directory() }}/scripts/folg-actions.sh {{ repoer }}
+
+# samler review-unpushed, push-approved og watch-actions i én prosess du har stående i et eget vindu: følger Actions og starter gjennomgangen av seg selv når det kommer nye upushede commits, i alle repoene eller bare de du nevner (. er metarepoet)
+[group('alfa: Eirik eksperimenterer enda mer')]
+review-push-watch *repoer:
+    @{{ justfile_directory() }}/scripts/gjennomga-og-folg.sh {{ repoer }}
+
+# en pitmaster står ved grillen hele dagen og slipper ingenting ut før det er sjekket
+alias pitmaster := review-push-watch

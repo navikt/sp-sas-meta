@@ -4,7 +4,7 @@
 # fra med en linje (og med stemme på macOS) når hvert repo er ferdig. Skriptet går til du stopper
 # det med Ctrl+C, så du kan ha det stående i en egen terminal.
 #
-# Ved oppstart følges repoene du har pushet til den siste timen. Med argumenter følges i stedet
+# Ved oppstart følges repoene du har pushet til de siste fem minuttene. Med argumenter følges i stedet
 # commiten i @{u} i repoene du nevner (. er metarepoet), og bare de repoene overvåkes videre.
 # Etterpå ser skriptet etter nye pushes hvert 15. sekund og begynner å følge dem. En ny push til et
 # repo som allerede følges, erstatter den forrige. Pushes leses fra reflogen til upstream-branchen
@@ -24,6 +24,10 @@
 #   STILLE=1 scripts/folg-actions.sh            # uten stemme
 #   STEMME=Nora scripts/folg-actions.sh         # med en annen stemme enn systemstemmen
 #
+# Er PAUSEFIL satt og fila finnes, holder skriptet igjen alle meldinger og venter med å følge nye
+# pushes til fila er borte. Kjøringene det allerede følger, følges videre. gjennomga-og-folg.sh bruker
+# dette mens du går gjennom commits.
+#
 # Utskriften og opplesingen er på engelsk. Uten STEMME brukes systemstemmen. De beste stemmene er
 # Siri-stemmene, som du velger under Systeminnstillinger → Tilgjengelighet → Opplest innhold →
 # Systemstemme. say -v kan ikke velge dem.
@@ -40,7 +44,7 @@ command -v jq >/dev/null || { echo "jq not found" >&2; exit 1; }
 intervall=15
 vent_paa_start=90
 maks_gh_feil=3
-siste_push_innen=3600
+siste_push_innen=300
 
 tmp=$(mktemp -d)
 trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$tmp"' EXIT
@@ -222,6 +226,7 @@ while true; do
   # sleep i bakgrunnen, så Ctrl+C og TERM ikke venter på at den er ferdig
   sleep "$intervall" &
   wait $!
+  [[ -n "${PAUSEFIL:-}" && -e "$PAUSEFIL" ]] && continue
   endret=0
   meld_ferdige && endret=1
   folg_nye_pushes && endret=1

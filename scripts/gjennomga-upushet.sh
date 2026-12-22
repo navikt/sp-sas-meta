@@ -11,9 +11,12 @@
 # Repoer der alt er approved, hoppes over. Kommer det nye commits etterpå, vises bare de nye.
 # Angre en approve med: git update-ref -d refs/approved/<branch>
 #
+# Med --liste skrives bare repoene som har noe å gå gjennom, ut, én per linje, uten gjennomgang.
+#
 # Bruk (fra hvor som helst):
 #   scripts/gjennomga-upushet.sh                     # alle repoene, også metarepoet
 #   scripts/gjennomga-upushet.sh sp-speil sp-spleis  # bare disse repoene (. er metarepoet)
+#   scripts/gjennomga-upushet.sh --liste             # bare list repoene
 #
 # Krever gitui (brew install gitui) og jq.
 
@@ -21,7 +24,13 @@ set -uo pipefail
 
 cd "$(dirname "$0")/.." || exit 1
 
-command -v gitui >/dev/null || { echo "Fant ikke gitui. Installer med: brew install gitui" >&2; exit 1; }
+liste=false
+if [[ "${1:-}" == --liste ]]; then
+  liste=true
+  shift
+fi
+
+$liste || command -v gitui >/dev/null || { echo "Fant ikke gitui. Installer med: brew install gitui" >&2; exit 1; }
 
 if [[ $# -gt 0 ]]; then
   kandidater=("${@%/}")
@@ -60,6 +69,11 @@ for repo in "${kandidater[@]}"; do
     repoer+=("$repo")
   fi
 done
+
+if $liste; then
+  [[ ${#repoer[@]} -gt 0 ]] && printf '%s\n' "${repoer[@]}"
+  exit 0
+fi
 
 [[ ${#ferdige[@]} -gt 0 ]] && echo "Allerede approved: ${ferdige[*]}"
 
