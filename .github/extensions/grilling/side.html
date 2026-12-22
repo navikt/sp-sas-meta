@@ -1,0 +1,1254 @@
+<!doctype html>
+<html lang="no">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Grilling</title>
+        <link rel="stylesheet" href="https://cdn.nav.no/aksel/@navikt/ds-css/8.24.0/index.min.css" />
+        <style>
+            :root {
+                color-scheme: light dark;
+                --tekst: var(--ax-text-neutral, #202733);
+                --svak: var(--ax-text-neutral-subtle, #5d6573);
+                --kant: var(--ax-border-neutral-subtle, #d4d7dc);
+                --flate: var(--ax-bg-default, #fff);
+                --bakgrunn: var(--ax-bg-neutral-soft, #f3f4f6);
+                --dempet: var(--ax-bg-neutral-moderate, #eceef0);
+                --aksent: var(--ax-text-accent, #0063c1);
+            }
+            body {
+                margin: 0;
+                font-size: 14px;
+                line-height: 1.45;
+                background: var(--bakgrunn);
+                color: var(--tekst);
+            }
+            .oppsett {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) minmax(340px, 1fr);
+                gap: 16px;
+                max-width: 1600px;
+                margin: 0 auto;
+                padding: 16px;
+                align-items: start;
+            }
+            #app {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                min-width: 0;
+            }
+            #side {
+                position: sticky;
+                top: 16px;
+                max-height: calc(100vh - 32px);
+                overflow: auto;
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                min-width: 0;
+            }
+            .avklaring {
+                display: grid;
+                gap: 6px;
+                margin-top: 12px;
+            }
+            .avklaring :is(input, select) {
+                font: inherit;
+                min-width: 0;
+                padding: 8px;
+            }
+            .hopp { display: none; }
+            progress { width: 100%; accent-color: var(--aksent); }
+            .endringer { white-space: pre-wrap; overflow-wrap: anywhere; }
+            @media (max-width: 1000px) {
+                .hopp { display: inline-block; }
+                .oppsett {
+                    grid-template-columns: minmax(0, 1fr);
+                }
+                #side {
+                    position: static;
+                    max-height: none;
+                }
+            }
+            .kort {
+                background: var(--flate);
+                border: 1px solid var(--kant);
+                border-radius: 8px;
+                padding: 12px 14px;
+            }
+            h1 {
+                font-size: 20px;
+                line-height: 1.3;
+                margin: 0;
+            }
+            h2 {
+                font-size: 15px;
+                line-height: 1.3;
+                margin: 0 0 8px;
+            }
+            .overskrift {
+                display: flex;
+                align-items: baseline;
+                justify-content: space-between;
+                gap: 8px;
+            }
+            .meta {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px 12px;
+                align-items: center;
+                font-size: 13px;
+                color: var(--svak);
+                margin-top: 4px;
+            }
+            .svak {
+                color: var(--svak);
+            }
+            .meta .aksel-tag {
+                font-size: 12px;
+            }
+            .liten {
+                font-size: 12px;
+            }
+            a {
+                color: var(--aksent);
+            }
+            .melding {
+                border-left: 3px solid var(--ax-border-info, #368da8);
+                padding: 6px 10px;
+                background: var(--dempet);
+                border-radius: 4px;
+            }
+            .samtale {
+                display: grid;
+                gap: 6px;
+                margin-bottom: 8px;
+            }
+            .samtale .venter {
+                color: var(--svak);
+            }
+            .samtale .svar {
+                border-left: 3px solid var(--kant);
+                padding: 6px 10px;
+            }
+            .anbefaling {
+                border-left: 3px solid var(--ax-border-success, #06893a);
+                padding: 6px 10px;
+                margin: 8px 0;
+                background: var(--dempet);
+                border-radius: 4px;
+            }
+            .etikett {
+                font-size: 12px;
+                font-weight: 600;
+                color: var(--svak);
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
+            }
+            .sporsmal h2 .id {
+                color: var(--svak);
+                margin-right: 6px;
+            }
+            .valg {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+                list-style: none;
+                padding: 0;
+                margin: 10px 0 0;
+            }
+            .beskrivelser {
+                margin: 6px 0 0;
+                padding-left: 18px;
+                font-size: 12px;
+                color: var(--svak);
+            }
+            textarea {
+                display: block;
+                width: 100%;
+                box-sizing: border-box;
+                font: inherit;
+                font-size: 14px;
+                padding: 6px 8px;
+                margin-top: 8px;
+                border-radius: 6px;
+                border: 1px solid var(--ax-border-neutral, #8f949c);
+                background: var(--flate);
+                color: var(--tekst);
+                min-height: 38px;
+                resize: vertical;
+            }
+            textarea:focus-visible {
+                outline: 2px solid var(--ax-border-focus, #0063c1);
+                outline-offset: 1px;
+            }
+            .rad {
+                display: flex;
+                gap: 8px;
+                align-items: center;
+                flex-wrap: wrap;
+            }
+            .send {
+                position: sticky;
+                bottom: 0;
+                z-index: 1;
+            }
+            .feil {
+                color: var(--ax-text-danger, #c30000);
+                font-weight: 600;
+            }
+            .spinner {
+                width: 14px;
+                height: 14px;
+                flex: none;
+                border: 2px solid var(--kant);
+                border-top-color: var(--aksent);
+                border-radius: 50%;
+                animation: snurr 1s linear infinite;
+            }
+            @keyframes snurr {
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+            ul.liste {
+                list-style: none;
+                padding: 0;
+                margin: 0;
+            }
+            ul.liste li {
+                padding: 4px 0;
+                border-bottom: 1px solid var(--kant);
+            }
+            ul.liste li:last-child {
+                border-bottom: 0;
+            }
+            .logg {
+                max-height: 180px;
+                overflow: auto;
+                font-size: 12px;
+            }
+            .logg li.intensjon {
+                font-weight: 600;
+            }
+            .logg li:not(.intensjon) {
+                color: var(--svak);
+            }
+            .tid {
+                font-size: 11px;
+                color: var(--svak);
+                margin-right: 6px;
+                font-variant-numeric: tabular-nums;
+            }
+            dl.okt {
+                display: grid;
+                grid-template-columns: auto 1fr;
+                gap: 4px 12px;
+                margin: 0;
+                font-size: 13px;
+            }
+            dl.okt dt {
+                color: var(--svak);
+            }
+            dl.okt dd {
+                margin: 0;
+                font-variant-numeric: tabular-nums;
+            }
+            .maler {
+                height: 6px;
+                border-radius: 3px;
+                background: var(--dempet);
+                overflow: hidden;
+                margin-top: 3px;
+            }
+            .maler > span {
+                display: block;
+                height: 100%;
+                background: var(--ax-bg-accent-strong, #0063c1);
+            }
+            .maler.advarsel > span {
+                background: var(--ax-bg-warning-strong, #c77300);
+            }
+            .maler.fare > span {
+                background: var(--ax-bg-danger-strong, #c30000);
+            }
+            details > summary {
+                cursor: pointer;
+                font-weight: 600;
+            }
+            .faner {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 4px;
+                margin-bottom: 8px;
+            }
+            .frakoblet {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                background: var(--ax-bg-danger-strong, #c30000);
+                color: #fff;
+                text-align: center;
+                padding: 6px;
+            }
+            .markdown {
+                font-size: 14px;
+                overflow-wrap: anywhere;
+            }
+            .markdown > :first-child {
+                margin-top: 0;
+            }
+            .markdown > :last-child {
+                margin-bottom: 0;
+            }
+            .markdown h2,
+            .markdown h3,
+            .markdown h4 {
+                margin: 1em 0 0.4em;
+                line-height: 1.3;
+                font-size: 15px;
+            }
+            .markdown h2 {
+                font-size: 16px;
+                padding-bottom: 3px;
+                border-bottom: 1px solid var(--kant);
+            }
+            .markdown p,
+            .markdown ul,
+            .markdown ol,
+            .markdown table,
+            .markdown pre,
+            .markdown blockquote {
+                margin: 0 0 8px;
+            }
+            .markdown ul,
+            .markdown ol {
+                padding-left: 20px;
+            }
+            .markdown li > p {
+                margin: 0 0 4px;
+            }
+            .markdown table {
+                border-collapse: collapse;
+                display: block;
+                overflow-x: auto;
+                font-size: 13px;
+            }
+            .markdown th,
+            .markdown td {
+                border: 1px solid var(--kant);
+                padding: 4px 8px;
+                text-align: left;
+                vertical-align: top;
+            }
+            .markdown th {
+                background: var(--dempet);
+            }
+            .markdown code {
+                font-family: ui-monospace, Menlo, monospace;
+                font-size: 12px;
+                background: var(--dempet);
+                padding: 1px 4px;
+                border-radius: 3px;
+            }
+            .markdown pre {
+                background: var(--dempet);
+                padding: 8px;
+                border-radius: 6px;
+                overflow-x: auto;
+            }
+            .markdown pre code {
+                padding: 0;
+            }
+            .markdown blockquote {
+                border-left: 3px solid var(--kant);
+                padding: 0 10px;
+                color: var(--svak);
+            }
+            .markdown li.oppgave {
+                list-style: none;
+                margin-left: -18px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="oppsett">
+            <main id="app"><p class="svak">Kobler til …</p></main>
+            <aside id="side"></aside>
+        </div>
+        <div id="frakoblet" class="frakoblet" hidden>Mistet kontakten med Copilot. Står CLI-en fortsatt åpen?</div>
+        <script>
+            'use strict';
+            const token = new URLSearchParams(location.hash.slice(1)).get('t') || '';
+            const app = document.getElementById('app');
+            const side = document.getElementById('side');
+            const lokalt = { svar: {}, melding: '', dokument: null, feil: null, sender: false };
+            let tilstand = null;
+
+            const morkt = matchMedia('(prefers-color-scheme: dark)');
+            function lagretTema() {
+                try {
+                    const t = localStorage.getItem('grilling-tema');
+                    return t === 'dark' || t === 'light' ? t : null;
+                } catch {
+                    return null;
+                }
+            }
+            function gjeldendeTema() {
+                return lagretTema() ?? (morkt.matches ? 'dark' : 'light');
+            }
+            function settTema() {
+                const tema = gjeldendeTema();
+                document.documentElement.classList.toggle('dark', tema === 'dark');
+                document.documentElement.classList.toggle('light', tema === 'light');
+                document.documentElement.style.colorScheme = tema;
+            }
+            function byttTema() {
+                try {
+                    localStorage.setItem('grilling-tema', gjeldendeTema() === 'dark' ? 'light' : 'dark');
+                } catch {}
+                settTema();
+                tegn(true);
+            }
+            settTema();
+            morkt.addEventListener('change', () => {
+                settTema();
+                tegn(true);
+            });
+
+            function el(tag, attrs = {}, ...barn) {
+                const e = document.createElement(tag);
+                for (const [k, v] of Object.entries(attrs)) {
+                    if (v == null || v === false) continue;
+                    if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+                    else if (k === 'class') e.className = v;
+                    else if (k === 'value') e.value = v;
+                    else e.setAttribute(k, v === true ? '' : v);
+                }
+                for (const b of barn.flat())
+                    if (b != null && b !== false) e.append(b instanceof Node ? b : document.createTextNode(String(b)));
+                return e;
+            }
+
+            // Markdown blir bygd som DOM-noder, aldri som HTML-tekst, så innholdet fra agenten kan ikke kjøre skript.
+            const INLINE =
+                /(`+)([\s\S]*?)\1|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|\*\*([\s\S]+?)\*\*|__([\s\S]+?)__|\*([^*\s][\s\S]*?)\*|(?<![\w])_([^_\s][\s\S]*?)_(?![\w])|(https?:\/\/[^\s<>()]+[^\s<>().,;:!?'"»])|\b([\w.-]+\/[\w.-]+)#(\d+)\b/g;
+
+            function lenke(href, ...barn) {
+                return el('a', { href, target: '_blank', rel: 'noopener noreferrer' }, ...barn);
+            }
+
+            function inline(s) {
+                const ut = [];
+                const monster = new RegExp(INLINE);
+                let forrige = 0;
+                for (let m; (m = monster.exec(s)); ) {
+                    if (m.index > forrige) ut.push(s.slice(forrige, m.index));
+                    if (m[1]) ut.push(el('code', {}, m[2]));
+                    else if (m[3]) ut.push(lenke(m[4], ...inline(m[3])));
+                    else if (m[5] ?? m[6]) ut.push(el('strong', {}, ...inline(m[5] ?? m[6])));
+                    else if (m[7] ?? m[8]) ut.push(el('em', {}, ...inline(m[7] ?? m[8])));
+                    else if (m[9]) ut.push(lenke(m[9], m[9]));
+                    else if (m[10]) ut.push(lenke(`https://github.com/${m[10]}/issues/${m[11]}`, `${m[10]}#${m[11]}`));
+                    forrige = monster.lastIndex;
+                }
+                if (forrige < s.length) ut.push(s.slice(forrige));
+                return ut;
+            }
+
+            const LISTEPUNKT = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
+            const TABELLSKILLE = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+
+            function erBlokkstart(linje, neste) {
+                return (
+                    /^\s*```/.test(linje) ||
+                    /^#{1,6}\s/.test(linje) ||
+                    /^\s*>/.test(linje) ||
+                    LISTEPUNKT.test(linje) ||
+                    /^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(linje) ||
+                    (linje.includes('|') && neste !== undefined && TABELLSKILLE.test(neste))
+                );
+            }
+
+            function celler(linje) {
+                return linje
+                    .trim()
+                    .replace(/^\|/, '')
+                    .replace(/\|$/, '')
+                    .split('|')
+                    .map((c) => c.trim());
+            }
+
+            function liste(linjer) {
+                const innrykk = LISTEPUNKT.exec(linjer[0])[1].length;
+                const nummerert = /\d/.test(LISTEPUNKT.exec(linjer[0])[2]);
+                const punkter = [];
+                for (const linje of linjer) {
+                    const m = LISTEPUNKT.exec(linje);
+                    if (m && m[1].length <= innrykk) punkter.push([m[3]]);
+                    else punkter.at(-1).push(linje.slice(Math.min(innrykk + 2, linje.search(/\S|$/))));
+                }
+                return el(
+                    nummerert ? 'ol' : 'ul',
+                    {},
+                    punkter.map((p) => {
+                        const oppgave = /^\[([ xX])\]\s+/.exec(p[0]);
+                        if (oppgave) p[0] = p[0].slice(oppgave[0].length);
+                        const innhold = blokker(p);
+                        const forst = innhold[0]?.tagName === 'P' ? [...innhold.shift().childNodes] : [];
+                        return el(
+                            'li',
+                            { class: oppgave ? 'oppgave' : null },
+                            oppgave && el('input', { type: 'checkbox', disabled: true, checked: oppgave[1] !== ' ' }),
+                            oppgave && ' ',
+                            forst,
+                            innhold,
+                        );
+                    }),
+                );
+            }
+
+            function blokker(linjer) {
+                const ut = [];
+                let i = 0;
+                while (i < linjer.length) {
+                    const linje = linjer[i];
+                    if (!linje.trim()) {
+                        i++;
+                        continue;
+                    }
+                    if (/^\s*```/.test(linje)) {
+                        const kode = [];
+                        i++;
+                        while (i < linjer.length && !/^\s*```/.test(linjer[i])) kode.push(linjer[i++]);
+                        i++;
+                        ut.push(el('pre', {}, el('code', {}, kode.join('\n'))));
+                        continue;
+                    }
+                    const overskrift = /^(#{1,6})\s+(.*)$/.exec(linje);
+                    if (overskrift) {
+                        ut.push(el(`h${Math.min(overskrift[1].length + 1, 4)}`, {}, inline(overskrift[2])));
+                        i++;
+                        continue;
+                    }
+                    if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(linje)) {
+                        ut.push(el('hr'));
+                        i++;
+                        continue;
+                    }
+                    if (/^\s*>/.test(linje)) {
+                        const sitat = [];
+                        while (i < linjer.length && /^\s*>/.test(linjer[i]))
+                            sitat.push(linjer[i++].replace(/^\s*>\s?/, ''));
+                        ut.push(el('blockquote', {}, blokker(sitat)));
+                        continue;
+                    }
+                    if (linje.includes('|') && TABELLSKILLE.test(linjer[i + 1] ?? '')) {
+                        const hode = celler(linje);
+                        i += 2;
+                        const rader = [];
+                        while (i < linjer.length && linjer[i].includes('|') && linjer[i].trim())
+                            rader.push(celler(linjer[i++]));
+                        ut.push(
+                            el(
+                                'table',
+                                {},
+                                el('thead', {}, el('tr', {}, hode.map((c) => el('th', {}, inline(c))))),
+                                el(
+                                    'tbody',
+                                    {},
+                                    rader.map((r) => el('tr', {}, hode.map((_, j) => el('td', {}, inline(r[j] ?? ''))))),
+                                ),
+                            ),
+                        );
+                        continue;
+                    }
+                    if (LISTEPUNKT.test(linje)) {
+                        const del = [];
+                        while (i < linjer.length) {
+                            const l = linjer[i];
+                            if (LISTEPUNKT.test(l) || /^\s{2,}\S/.test(l)) del.push(linjer[i++]);
+                            else if (!l.trim() && /^(\s{2,}\S|\s*([-*+]|\d+[.)])\s)/.test(linjer[i + 1] ?? ''))
+                                del.push(linjer[i++]);
+                            else break;
+                        }
+                        ut.push(liste(del));
+                        continue;
+                    }
+                    const avsnitt = [];
+                    while (
+                        i < linjer.length &&
+                        linjer[i].trim() &&
+                        (!avsnitt.length || !erBlokkstart(linjer[i], linjer[i + 1]))
+                    )
+                        avsnitt.push(linjer[i++].trim());
+                    ut.push(el('p', {}, inline(avsnitt.join(' '))));
+                }
+                return ut;
+            }
+
+            function md(tekst) {
+                return el('div', { class: 'markdown' }, blokker(String(tekst ?? '').split('\n')));
+            }
+
+            async function api(sti, kropp) {
+                const res = await fetch(sti, {
+                    method: kropp ? 'POST' : 'GET',
+                    headers: { 'x-token': token, ...(kropp ? { 'content-type': 'application/json' } : {}) },
+                    body: kropp ? JSON.stringify(kropp) : undefined,
+                    cache: 'no-store',
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.feil || `HTTP ${res.status}`);
+                return data;
+            }
+
+            async function send(svar, etterpå) {
+                lokalt.feil = null;
+                lokalt.sender = true;
+                tegn(true);
+                try {
+                    await api('/api/svar', svar);
+                    etterpå?.();
+                    await hent();
+                } catch (e) {
+                    lokalt.feil = e.message;
+                } finally {
+                    lokalt.sender = false;
+                    tegn(true);
+                }
+            }
+
+            function knapp(tekst, { variant = 'primary', farge = 'accent', onclick, disabled } = {}) {
+                return el(
+                    'button',
+                    {
+                        type: 'button',
+                        class: 'aksel-button aksel-button--small',
+                        'data-variant': variant,
+                        'data-color': farge,
+                        onclick,
+                        disabled,
+                    },
+                    el('span', { class: 'aksel-label aksel-label--small' }, tekst),
+                );
+            }
+
+            const SVG = 'http://www.w3.org/2000/svg';
+            const AVKRYSSET =
+                'M10 18.125C14.4873 18.125 18.125 14.4873 18.125 10C18.125 5.51269 14.4873 1.875 10 1.875C5.51269 1.875 1.875 5.51269 1.875 10C1.875 14.4873 5.51269 18.125 10 18.125ZM14.128 7.72904C14.3695 7.44357 14.3339 7.01635 14.0485 6.7748C13.763 6.53326 13.3358 6.56886 13.0942 6.85432L8.60428 12.1606L6.41627 9.97263C6.15185 9.70822 5.72315 9.70822 5.45873 9.97263C5.19431 10.2371 5.19431 10.6658 5.45873 10.9302L8.16706 13.6385C8.30095 13.7724 8.48479 13.8441 8.67397 13.8362C8.86316 13.8284 9.0404 13.7416 9.16271 13.5971L14.128 7.72904Z';
+            const TOM =
+                'M10 3.125C6.20304 3.125 3.125 6.20304 3.125 10C3.125 13.797 6.20304 16.875 10 16.875C13.797 16.875 16.875 13.797 16.875 10C16.875 6.20304 13.797 3.125 10 3.125ZM1.875 10C1.875 5.51269 5.51269 1.875 10 1.875C14.4873 1.875 18.125 5.51269 18.125 10C18.125 14.4873 14.4873 18.125 10 18.125C5.51269 18.125 1.875 14.4873 1.875 10Z';
+
+            function sjekkmerke(valgt) {
+                const svg = document.createElementNS(SVG, 'svg');
+                svg.setAttribute('class', 'aksel-chips__toggle-icon');
+                svg.setAttribute('aria-hidden', 'true');
+                svg.setAttribute('width', '1.25em');
+                svg.setAttribute('height', '1.25em');
+                svg.setAttribute('viewBox', '0 0 20 20');
+                svg.setAttribute('fill', 'none');
+                const sti = document.createElementNS(SVG, 'path');
+                sti.setAttribute('fill-rule', 'evenodd');
+                sti.setAttribute('clip-rule', 'evenodd');
+                sti.setAttribute('fill', 'currentColor');
+                sti.setAttribute('d', valgt ? AVKRYSSET : TOM);
+                svg.append(sti);
+                return svg;
+            }
+
+            function chip(tekst, valgt, onclick, { farge = 'accent', title } = {}) {
+                return el(
+                    'li',
+                    {},
+                    el(
+                        'button',
+                        {
+                            type: 'button',
+                            class: 'aksel-chips__chip aksel-chips__toggle aksel-chips__toggle--with-checkmark',
+                            'data-color': farge,
+                            'aria-pressed': String(valgt),
+                            'data-pressed': String(valgt),
+                            title,
+                            onclick,
+                        },
+                        sjekkmerke(valgt),
+                        el('span', { class: 'aksel-chips__chip-text' }, tekst),
+                    ),
+                );
+            }
+
+            function tag(tekst, farge = 'neutral') {
+                return el(
+                    'span',
+                    {
+                        class: 'aksel-tag aksel-tag--small aksel-body-short aksel-body-short--small',
+                        'data-color': farge,
+                        'data-variant': 'moderate',
+                    },
+                    tekst,
+                );
+            }
+
+            function klokke(iso) {
+                const d = new Date(iso);
+                return Number.isNaN(d.getTime())
+                    ? ''
+                    : d.toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' });
+            }
+
+            function feilOgSender() {
+                return [
+                    lokalt.feil && el('span', { class: 'feil' }, lokalt.feil),
+                    lokalt.sender && el('span', { class: 'rad svak' }, el('span', { class: 'spinner' }), 'Sender …'),
+                ];
+            }
+
+            function hode() {
+                const k = tilstand.kontekst;
+                return el(
+                    'header',
+                    {},
+                    el(
+                        'div',
+                        { class: 'overskrift' },
+                        el('h1', {}, k.tittel || 'Grilling'),
+                        el(
+                            'button',
+                            {
+                                type: 'button',
+                                class: 'aksel-button aksel-button--small',
+                                'data-variant': 'tertiary',
+                                'data-color': 'neutral',
+                                title: 'Bytt mellom lyst og mørkt',
+                                onclick: byttTema,
+                            },
+                            el(
+                                'span',
+                                { class: 'aksel-label aksel-label--small' },
+                                gjeldendeTema() === 'dark' ? '☀ Lyst' : '☾ Mørkt',
+                            ),
+                        ),
+                    ),
+                    el(
+                        'div',
+                        { class: 'meta' },
+                        k.skill && tag(`/${k.skill.replace(/^\//, '')}`, 'info'),
+                        k.fase && el('strong', { role: 'status' }, k.fase),
+                        k.lenke && /^https?:\/\//.test(k.lenke) && lenke(k.lenke, 'Issuet'),
+                        k.deltakere.length > 0 && el('span', {}, 'Deltakere: ', k.deltakere.join(', ')),
+                    ),
+                    fremdrift(k.fase),
+                    tilstand.dokumenter.length > 0 && hopp('dokument', 'Gå til dokumentene'),
+                    tilstand.melding && el('div', { class: 'melding', style: 'margin-top: 8px' }, md(tilstand.melding)),
+                );
+            }
+
+            function hopp(id, tekst) {
+                return el('button', { class: 'hopp', type: 'button', onclick: () => {
+                    const mal = document.getElementById(id);
+                    mal.focus();
+                    mal.scrollIntoView();
+                } }, tekst);
+            }
+
+            function fremdrift(fase) {
+                const steg = /^Steg (\d+) av (\d+)/i.exec(fase);
+                return steg && el('progress', { value: steg[1], max: steg[2], 'aria-label': fase });
+            }
+
+            function standardSvar(s) {
+                if (s.utforskende)
+                    return { modus: s.alternativer.length ? 'alternativer' : 'eget', valgte: [], kommentar: '' };
+                return s.alternativer.length
+                    ? {
+                          modus: 'alternativer',
+                          valgte: s.alternativer.filter((a) => a.anbefalt).map((a) => a.verdi),
+                          kommentar: '',
+                      }
+                    : { modus: 'anbefaling', valgte: [], kommentar: '' };
+            }
+
+            function svarFor(runde, s) {
+                const r = (lokalt.svar[runde.nummer] ??= {});
+                return (r[s.id] ??= standardSvar(s));
+            }
+
+            function erKomplett(svar) {
+                if (svar.modus === 'eget') return Boolean(svar.kommentar.trim());
+                if (svar.modus === 'alternativer') return svar.valgte.length > 0;
+                return true;
+            }
+
+            function velgAlternativ(s, svar, verdi) {
+                if (svar.modus !== 'alternativer') svar.valgte = [];
+                svar.modus = 'alternativer';
+                if (!s.flervalg) svar.valgte = [verdi];
+                else if (svar.valgte.includes(verdi)) svar.valgte = svar.valgte.filter((v) => v !== verdi);
+                else svar.valgte = [...svar.valgte, verdi];
+                tegn(true);
+            }
+
+            function velgModus(s, svar, modus) {
+                svar.modus = modus;
+                tegn(true);
+                if (modus === 'eget') document.getElementById(`kommentar-${s.id}`)?.focus();
+            }
+
+            function avklaring(s, svar) {
+                const liste = `deltakere-${s.id}`;
+                return el('div', { class: 'avklaring' },
+                    el('label', { for: `eier-${s.id}` }, 'Hvem følger opp?'),
+                    el('input', {
+                        id: `eier-${s.id}`, list: liste, placeholder: 'Navn eller fagmiljø',
+                        value: svar.eier ?? '', oninput: (e) => svar.eier = e.target.value,
+                    }),
+                    el('datalist', { id: liste }, tilstand.kontekst.deltakere.map((navn) => el('option', { value: navn }))),
+                    el('label', { for: `blokkering-${s.id}` }, 'Hva blokkerer spørsmålet?'),
+                    el('select', {
+                        id: `blokkering-${s.id}`, onchange: (e) => svar.blokkering = e.target.value,
+                    }, el('option', { value: '' }, 'Ikke avklart'),
+                    ['Problemforståelse', 'Løsningsdesign', 'Kan avklares underveis'].map((v) =>
+                        el('option', { selected: svar.blokkering === v }, v))),
+                );
+            }
+
+            function sporsmalKort(runde, s) {
+                const svar = svarFor(runde, s);
+                const valg = s.alternativer.length
+                    ? s.alternativer.map((a) =>
+                          chip(
+                              `${a.tittel}${a.anbefalt ? ' (anbefalt)' : ''}`,
+                              svar.modus === 'alternativer' && svar.valgte.includes(a.verdi),
+                              () => velgAlternativ(s, svar, a.verdi),
+                              { title: a.beskrivelse },
+                          ),
+                      )
+                    : s.anbefaling ? [chip('Godta anbefalingen', svar.modus === 'anbefaling', () => velgModus(s, svar, 'anbefaling'))] : [];
+                const beskrevne = s.alternativer.filter((a) => a.beskrivelse);
+                return el(
+                    'section',
+                    { class: 'kort sporsmal' },
+                    el('h2', {}, el('span', { class: 'id' }, s.id), s.tittel),
+                    s.tekst && md(s.tekst),
+                    s.anbefaling &&
+                        el(
+                            'div',
+                            { class: 'anbefaling' },
+                            el('div', { class: 'etikett' }, 'Anbefaling'),
+                            md(s.anbefaling),
+                        ),
+                    beskrevne.length > 0 &&
+                        el(
+                            'ul',
+                            { class: 'beskrivelser' },
+                            beskrevne.map((a) => el('li', {}, el('strong', {}, a.tittel), `: ${a.beskrivelse}`)),
+                        ),
+                    el(
+                        'ul',
+                        { class: 'valg aksel-chips aksel-chips--small' },
+                        valg,
+                        chip('Eget svar', svar.modus === 'eget', () => velgModus(s, svar, 'eget'), { farge: 'neutral' }),
+                        chip('Vet ikke ennå', svar.modus === 'usikker', () => velgModus(s, svar, 'usikker'), {
+                            farge: 'neutral',
+                        }),
+                    ),
+                    s.flervalg && el('div', { class: 'liten svak', style: 'margin-top: 4px' }, 'Du kan velge flere.'),
+                    svar.modus === 'usikker' && avklaring(s, svar),
+                    el('textarea', {
+                        id: `kommentar-${s.id}`,
+                        rows: svar.modus === 'eget' ? 3 : 1,
+                        placeholder: svar.modus === 'eget' ? 'Svaret ditt' : 'Kommentar (valgfritt)',
+                        'aria-label': svar.modus === 'eget' ? 'Svaret ditt' : 'Kommentar',
+                        value: svar.kommentar,
+                        oninput: (e) => {
+                            const før = erKomplett(svar);
+                            svar.kommentar = e.target.value;
+                            if (før !== erKomplett(svar)) tegn(true);
+                        },
+                    }),
+                );
+            }
+
+            function rundeVisning() {
+                const runde = tilstand.runde;
+                const mangler = runde.sporsmal.filter((s) => !erKomplett(svarFor(runde, s)));
+                return [
+                    el('h2', { style: 'margin: 4px 0 0' }, `Runde ${runde.nummer}`, runde.overskrift ? `: ${runde.overskrift}` : ''),
+                    runde.sporsmal.map((s) => sporsmalKort(runde, s)),
+                    el(
+                        'section',
+                        { class: 'kort send rad' },
+                        knapp(`Send svar på runde ${runde.nummer}`, {
+                            disabled: lokalt.sender || mangler.length > 0,
+                            onclick: () =>
+                                send(
+                                    {
+                                        type: 'runde',
+                                        runde: runde.nummer,
+                                        svar: runde.sporsmal.map((s) => {
+                                            const { modus, valgte, kommentar } = svarFor(runde, s);
+                                            const { eier, blokkering } = svarFor(runde, s);
+                                            return { id: s.id, modus, valgte, kommentar,
+                                                ...(modus === 'usikker' && { eier, blokkering }) };
+                                        }),
+                                    },
+                                    () => delete lokalt.svar[runde.nummer],
+                                ),
+                        }),
+                        mangler.length > 0 &&
+                            el('span', { class: 'svak' }, `Mangler svar på ${mangler.map((s) => s.id).join(', ')}.`),
+                        ...feilOgSender(),
+                    ),
+                ];
+            }
+
+            function sisteIntensjon() {
+                return tilstand.aktivitet.find((a) => a.type === 'intensjon') ?? tilstand.aktivitet[0];
+            }
+
+            function statusVisning() {
+                if (tilstand.status === 'ferdig') return el('section', { class: 'kort' }, el('strong', {}, 'Økten er ferdig.'));
+                if (tilstand.status === 'jobber') {
+                    const sist = sisteIntensjon();
+                    return el(
+                        'section',
+                        { class: 'kort rad' },
+                        el('span', { class: 'spinner' }),
+                        sist ? `${sist.tekst} …` : 'Agenten jobber …',
+                    );
+                }
+                return el('section', { class: 'kort' }, el('strong', {}, 'Agenten venter på deg.'), ' Svar i feltet over.');
+            }
+
+            function sisteMelding(sammenslatt) {
+                const m = tilstand.sisteMelding;
+                if (!m) return null;
+                const innhold = [md(m.tekst)];
+                if (sammenslatt)
+                    return el(
+                        'section',
+                        { class: 'kort' },
+                        el('details', {}, el('summary', {}, 'Siste fra agenten ', el('span', { class: 'tid' }, klokke(m.tid))), innhold),
+                    );
+                return el(
+                    'section',
+                    { class: 'kort' },
+                    el('h2', {}, 'Siste fra agenten ', el('span', { class: 'tid' }, klokke(m.tid))),
+                    innhold,
+                );
+            }
+
+            function svarPåBrukermelding() {
+                const b = tilstand.brukermelding;
+                const m = tilstand.sisteMelding;
+                if (!b || b.venter || !m || new Date(m.tid) < new Date(b.tid)) return null;
+                return m;
+            }
+
+            function samtale() {
+                const b = tilstand.brukermelding;
+                if (!b) return null;
+                const svar = svarPåBrukermelding();
+                const sist = sisteIntensjon();
+                return el(
+                    'div',
+                    { class: 'samtale' },
+                    el('div', { class: 'etikett' }, 'Du skrev ', el('span', { class: 'tid' }, klokke(b.tid))),
+                    el('div', { class: 'melding' }, md(b.tekst)),
+                    b.venter &&
+                        el(
+                            'div',
+                            { class: 'rad venter', role: 'status' },
+                            el('span', { class: 'spinner' }),
+                            sist && new Date(sist.tid) >= new Date(b.tid) ? `${sist.tekst} …` : 'Venter på svar fra agenten …',
+                        ),
+                    svar &&
+                        el(
+                            'div',
+                            { class: 'svar' },
+                            el('div', { class: 'etikett' }, 'Agenten svarte ', el('span', { class: 'tid' }, klokke(svar.tid))),
+                            md(svar.tekst),
+                        ),
+                );
+            }
+
+            function meldingsfelt() {
+                const sendMelding = () => {
+                    if (lokalt.melding.trim())
+                        send({ type: 'melding', tekst: lokalt.melding }, () => {
+                            lokalt.melding = '';
+                        });
+                };
+                return el(
+                    'section',
+                    { class: 'kort' },
+                    el('h2', {}, 'Si noe til agenten'),
+                    samtale(),
+                    el('textarea', {
+                        id: 'melding',
+                        rows: 2,
+                        'aria-label': 'Melding til agenten',
+                        placeholder: 'For eksempel «gå tilbake til Q2 i forrige runde» eller «vi tar pause her».',
+                        value: lokalt.melding,
+                        oninput: (e) => {
+                            const før = Boolean(lokalt.melding.trim());
+                            lokalt.melding = e.target.value;
+                            if (før !== Boolean(lokalt.melding.trim())) tegn(true);
+                        },
+                        onkeydown: (e) => {
+                            if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) sendMelding();
+                        },
+                    }),
+                    el(
+                        'div',
+                        { class: 'rad', style: 'margin-top: 8px' },
+                        knapp('Send melding', {
+                            variant: 'secondary',
+                            disabled: lokalt.sender || !lokalt.melding.trim(),
+                            onclick: sendMelding,
+                        }),
+                        el('span', { class: 'liten svak' }, '⌘↵'),
+                        !tilstand.runde && feilOgSender(),
+                    ),
+                );
+            }
+
+            function avgjortSvar(s) {
+                const svar =
+                    s.modus === 'anbefaling' && s.anbefaling
+                        ? [el('div', { class: 'etikett' }, 'Godtok anbefalingen'), md(s.anbefaling)]
+                        : s.modus === 'eget'
+                          ? [el('div', { class: 'etikett' }, 'Eget svar'), md(s.svar)]
+                          : s.modus === 'alternativer'
+                            ? [el('div', { class: 'etikett' }, 'Valgte'), el('div', {}, s.svar)]
+                            : [el('div', {}, s.svar)];
+                return [
+                    el('strong', {}, `${s.id} ${s.tittel}`),
+                    s.sporsmal && el('details', { class: 'liten' }, el('summary', { class: 'svak' }, 'Vis spørsmålet'), md(s.sporsmal)),
+                    el('div', { class: 'anbefaling' }, ...svar),
+                    s.kommentar && el('div', {}, el('div', { class: 'etikett' }, 'Kommentar'), md(s.kommentar)),
+                ];
+            }
+
+            function historikk() {
+                if (!tilstand.historikk.length) return null;
+                return el(
+                    'section',
+                    { class: 'kort' },
+                    el('h2', {}, 'Avgjort så langt'),
+                    tilstand.historikk.map((r, i) =>
+                        el(
+                            'details',
+                            { open: i === 0 },
+                            el('summary', {}, `Runde ${r.nummer}`, r.overskrift ? `: ${r.overskrift}` : ''),
+                            el(
+                                'ul',
+                                { class: 'liste' },
+                                r.svar.map((s) => el('li', { class: 'avgjort' }, ...avgjortSvar(s))),
+                            ),
+                        ),
+                    ),
+                );
+            }
+
+            function tall(n) {
+                return n >= 1000 ? `${Math.round(n / 1000)}k` : String(n);
+            }
+
+            function oktKort() {
+                const o = tilstand.okt;
+                const k = o.kontekst;
+                const andel = k ? Math.min(1, k.brukt / k.grense) : null;
+                const maler =
+                    andel === null
+                        ? null
+                        : el(
+                              'div',
+                              { class: `maler${andel > 0.9 ? ' fare' : andel > 0.7 ? ' advarsel' : ''}` },
+                              el('span', { style: `width: ${(andel * 100).toFixed(1)}%` }),
+                          );
+                return el(
+                    'section',
+                    { class: 'kort' },
+                    el(
+                        'dl',
+                        { class: 'okt' },
+                        el('dt', {}, 'Kontekst'),
+                        el(
+                            'dd',
+                            {},
+                            k ? `${tall(k.brukt)} av ${tall(k.grense)} tokens (${Math.round(andel * 100)} %)` : '–',
+                            maler,
+                        ),
+                        el('dt', {}, 'AI-kreditter'),
+                        el('dd', {}, o.nanoAiu === null ? '–' : `${(o.nanoAiu / 1e9).toFixed(2)} AIC`),
+                        el('dt', {}, 'Modell'),
+                        el('dd', {}, o.modell ?? '–'),
+                    ),
+                );
+            }
+
+            function subagentstatus() {
+                const navn = Object.values(tilstand.subagenter);
+                if (!navn.length) return null;
+                const antall = navn.length === 1 ? '1 subagent' : `${navn.length} subagenter`;
+                return el('span', { class: 'meta', style: 'overflow-wrap: anywhere' },
+                    `${antall} jobber: ${navn.join(', ')}`);
+            }
+
+            function logg() {
+                const jobber = tilstand.status === 'jobber';
+                return el(
+                    'section',
+                    { class: 'kort' },
+                    el('h2', { class: 'rad' }, 'Agentlogg', jobber && el('span', { class: 'spinner' })),
+                    tilstand.aktivitet.length
+                        ? el(
+                              'ul',
+                              { class: 'liste logg', id: 'logg' },
+                              tilstand.aktivitet.map((a) =>
+                                  el('li', { class: a.type }, el('span', { class: 'tid' }, klokke(a.tid)), a.tekst),
+                              ),
+                          )
+                        : el('p', { class: 'svak liten', style: 'margin: 0' }, 'Ingenting ennå.'),
+                );
+            }
+
+            function endringer(d) {
+                if (!d.forrige) return null;
+                const før = d.forrige.split('\n');
+                const nå = d.markdown.split('\n');
+                let start = 0;
+                while (start < før.length && før[start] === nå[start]) start++;
+                while (før.length > start && nå.length > start && før.at(-1) === nå.at(-1)) {
+                    før.pop();
+                    nå.pop();
+                }
+                return el('details', { id: 'endringer' },
+                    el('summary', {}, 'Endringer siden forrige versjon'),
+                    el('p', { class: 'svak' }, `Utsnitt fra linje ${start + 1}`),
+                    før.length > start && el('div', { class: 'endringer' }, el('strong', {}, 'Før\n'), før.slice(start).join('\n')),
+                    nå.length > start && el('div', { class: 'endringer' }, el('strong', {}, 'Nå\n'), nå.slice(start).join('\n')),
+                );
+            }
+
+            function dokumenter() {
+                const docs = tilstand.dokumenter;
+                if (!docs.length) return null;
+                if (docs.some((d) => d.tittel === 'Problemnotat') && !lokalt.harNotat) {
+                    lokalt.harNotat = true;
+                    lokalt.dokument = 'Problemnotat';
+                }
+                if (!docs.some((d) => d.tittel === lokalt.dokument)) lokalt.dokument = docs.at(-1).tittel;
+                const valgt = docs.find((d) => d.tittel === lokalt.dokument);
+                return el(
+                    'section',
+                    { class: 'kort', id: 'dokument', tabindex: -1 },
+                    hopp('app', 'Tilbake til økten'),
+                    docs.length > 1 &&
+                        el(
+                            'ul',
+                            { class: 'faner aksel-chips aksel-chips--small' },
+                            docs.map((d) =>
+                                chip(d.tittel, d === valgt, () => {
+                                    lokalt.dokument = d.tittel;
+                                    tegn(true);
+                                }),
+                            ),
+                        ),
+                    el(
+                        'div',
+                        { class: 'overskrift' },
+                        el('h2', {}, valgt.tittel),
+                        el('span', { class: 'tid' }, `oppdatert ${klokke(valgt.oppdatert)}`),
+                    ),
+                    endringer(valgt),
+                    md(valgt.markdown),
+                );
+            }
+
+            let sistTegnet = -1;
+            function tegn(tving = false) {
+                if (!tilstand) return;
+                if (!tving && tilstand.versjon === sistTegnet) return;
+                sistTegnet = tilstand.versjon;
+                const aktiv = document.activeElement;
+                const aktivId = aktiv?.id;
+                const markering = aktiv && 'selectionStart' in aktiv ? [aktiv.selectionStart, aktiv.selectionEnd] : null;
+                const scroll = window.scrollY;
+                const sideScroll = side.scrollTop;
+                const valgtFør = side.dataset.dokument;
+                const visEndringer = document.getElementById('endringer')?.open;
+                const visDetaljer = document.getElementById('detaljer')?.open;
+                const loggScroll = document.getElementById('logg')?.scrollTop ?? 0;
+
+                const visRunde = Boolean(tilstand.runde) && tilstand.status !== 'ferdig';
+                const venterPåSvar = Boolean(tilstand.brukermelding?.venter);
+                const sisteErSvar = svarPåBrukermelding() === tilstand.sisteMelding;
+                app.replaceChildren(
+                    ...[
+                        hode(),
+                        tilstand.status !== 'ferdig' ? meldingsfelt() : null,
+                        visRunde || venterPåSvar ? null : statusVisning(),
+                        visRunde || sisteErSvar ? null : sisteMelding(false),
+                        ...(visRunde ? rundeVisning() : []),
+                        historikk(),
+                    ]
+                        .flat()
+                        .filter(Boolean),
+                );
+                app.tabIndex = -1;
+                side.replaceChildren(...[
+                    dokumenter(),
+                    visRunde && !sisteErSvar ? sisteMelding(true) : null,
+                    el('details', { class: 'kort', id: 'detaljer', open: visDetaljer },
+                        el('summary', { id: 'aktivitet-overskrift' }, 'Aktivitet og øktinformasjon', subagentstatus()),
+                        logg(), oktKort()),
+                ].filter(Boolean));
+                side.dataset.dokument = lokalt.dokument ?? '';
+                const samme = valgtFør === side.dataset.dokument;
+                const diff = document.getElementById('endringer');
+                if (diff && samme && visEndringer) diff.open = true;
+
+                if (aktivId) {
+                    const ny = document.getElementById(aktivId);
+                    if (ny) {
+                        ny.focus();
+                        if (markering && 'setSelectionRange' in ny)
+                            try {
+                                ny.setSelectionRange(...markering);
+                            } catch {}
+                    }
+                }
+                window.scrollTo(0, scroll);
+                side.scrollTop = samme ? sideScroll : 0;
+                const nyLogg = document.getElementById('logg');
+                if (nyLogg) nyLogg.scrollTop = loggScroll;
+            }
+
+            let forrigeRunde = null;
+            async function hent() {
+                try {
+                    tilstand = await api('/api/tilstand');
+                    document.getElementById('frakoblet').hidden = true;
+                    const nyRunde = tilstand.runde?.nummer ?? null;
+                    tegn();
+                    if (nyRunde && nyRunde !== forrigeRunde) window.scrollTo(0, 0);
+                    forrigeRunde = nyRunde;
+                } catch {
+                    document.getElementById('frakoblet').hidden = false;
+                }
+            }
+
+            if (!token)
+                app.replaceChildren(el('p', { class: 'svak' }, 'Lenken mangler tokenet. Bruk lenken fra Copilot.'));
+            else {
+                hent();
+                setInterval(hent, 1000);
+            }
+        </script>
+    </body>
+</html>

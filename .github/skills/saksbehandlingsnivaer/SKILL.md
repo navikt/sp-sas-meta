@@ -21,7 +21,7 @@ A higher level gives better efficiency, likebehandling and data quality. A lower
 
 ## 1. List the subjects
 
-From the design tree so far, list every faktum, vilkår and beregning the plan creates or changes. Look up in the code which levels each one supports today (Spleis, Spesialist, speil-appen and the domenetjenester checked out under sas-meta) instead of asking the user.
+From the design tree so far, list every faktum, vilkår and beregning the plan creates or changes. Look up in the code which levels each one supports today (Spleis, Spesialist, speil-appen and the domenetjenester checked out under sas-meta) instead of asking the user. When the session started from a problemnotat, its `Dagens løsning` already lists the subjects and levels: start from that list and check it against the code.
 
 Done when every subject is listed with its levels today, or "nytt" when it does not exist yet.
 

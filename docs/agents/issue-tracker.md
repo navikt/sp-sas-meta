@@ -32,6 +32,12 @@ gh label create "epic:<spec-slug>" -R navikt/sp-sas-issues --color 5319e7 --desc
 
 Issues that don't come from a spec get none of these labels.
 
+## Problemnotater
+
+A **problemnotat** is one issue labelled `problemnotat`, written by `/grill-vors` from a gjenstående ting in `navikt/sp-gjenstaende`. It describes the problem, not the solution, and comes before a spec. It gets no `epic:` label, so the ticket graph leaves it out. Avklaringer from the session are its sub-issues until `/to-spec` moves them to the spec.
+
+- List them: `gh issue list -R navikt/sp-sas-issues --label problemnotat --state all`.
+
 ## Avklaringer
 
 An **avklaring** is an issue holding one open decision or question that blocks one or more tickets. It has exactly one type label, after the discipline that must answer:

@@ -22,6 +22,8 @@ Check with the user that these seams match their expectations.
 
 4. Write the spec using the template below and publish it as one issue in `navikt/sp-sas-issues`. Use the spec's title as the issue title, and label it `spec-issue` and `epic:<spec-slug>`. Create the epic label first if it doesn't exist (see `docs/agents/issue-tracker.md`). Tell the user the issue number and URL when you're done.
 
+5. If the work started from a problemnotat, add the line `**Problemnotat:** #<n>` at the top of the spec. Give the problemnotat's open avklaringer the label `epic:<spec-slug>` and make them sub-issues of the spec, so the ticket graph shows them.
+
 <spec-template>
 
 **Deltakere:** the participants from `tverrfaglig-oppstart`, as `Navn (@github)`.

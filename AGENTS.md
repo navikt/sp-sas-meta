@@ -38,6 +38,7 @@ Skriv lærdom som skal gjelde senere økter, inn i repoet: konvensjoner i `AGENT
 
 Disse skillene er hentet fra [mattpocock/skills](https://github.com/mattpocock/skills) og er i bruk i sas-meta. De startes eksplisitt av brukeren:
 
+- [grill-vors](.github/skills/grill-vors/SKILL.md): vår egen. Grundig utspørring om problemet bak en gjenstående ting i `sp-gjenstaende`, før noen designer en løsning. Følger steg 1 og 2 i Puls og ender i et problemnotat i [`navikt/sp-sas-issues`](https://github.com/navikt/sp-sas-issues/issues) med labelen `problemnotat`. Kjøres før grill-with-docs.
 - [grill-with-docs](.github/skills/grill-with-docs/SKILL.md): grundig utspørring av en plan eller et design som samtidig oppdaterer `GLOSSARY.md` og ADR-er. Starter med [tverrfaglig-oppstart](.github/skills/tverrfaglig-oppstart/SKILL.md), bruker [grilling](.github/skills/grilling/SKILL.md), [domain-modeling](.github/skills/domain-modeling/SKILL.md) og [saksbehandlingsnivaer](.github/skills/saksbehandlingsnivaer/SKILL.md), og avslutter med [after-grilling](.github/skills/after-grilling/SKILL.md). De tre sjekkpunktene er våre egne.
 - [grill-me](.github/skills/grill-me/SKILL.md): grundig utspørring av en plan med [grilling](.github/skills/grilling/SKILL.md) og vårt eget sjekkpunkt [saksbehandlingsnivaer](.github/skills/saksbehandlingsnivaer/SKILL.md), uten å oppdatere dokumentasjonen.
 - [to-spec](.github/skills/to-spec/SKILL.md): gjør samtalen om til en spec. Specen blir et issue i [`navikt/sp-sas-issues`](https://github.com/navikt/sp-sas-issues/issues) med labelene `spec-issue` og `epic:<spec>`.
@@ -47,6 +48,8 @@ Disse skillene er hentet fra [mattpocock/skills](https://github.com/mattpocock/s
 - [retro](.github/skills/retro/SKILL.md): retrospektiv etter en økt. Foreslår forbedringer i agentens miljø, for eksempel navigasjon, automatiske sjekker og kodestandarder. Bruker [writing-for-agents](.github/skills/writing-for-agents/SKILL.md).
 
 [tdd](.github/skills/tdd/SKILL.md), [codebase-design](.github/skills/codebase-design/SKILL.md) og [writing-for-agents](.github/skills/writing-for-agents/SKILL.md) er også hentet derfra. De brukes av skillene over, og agenten kan starte dem selv.
+
+`grill-vors` og `grill-with-docs` åpner canvaset `grilling` fra [`.github/extensions/grilling/`](.github/extensions/grilling/CANVAS.md). Der svarer brukeren på rundene med knapper i nettleseren i stedet for i terminalen. Testene kjøres med `node --test .github/extensions/grilling/`.
 
 ## Agent skills
 
