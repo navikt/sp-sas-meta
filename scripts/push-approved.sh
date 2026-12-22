@@ -13,6 +13,9 @@
 #   scripts/push-approved.sh sp-speil sp-spleis  # bare disse repoene (. er metarepoet)
 #   scripts/push-approved.sh --dry-run           # viser bare hva som ville blitt pushet
 #   scripts/push-approved.sh --yes               # pusher uten å spørre
+#
+# Før den spør, leser den opp hvilke repoer som skal pushes. STILLE og STEMME virker som i
+# folg-actions.sh.
 
 set -uo pipefail
 
@@ -37,6 +40,11 @@ fi
 
 navn() {
   [[ "$1" == . ]] && basename "$PWD" || echo "$1"
+}
+
+si() {
+  [[ -z "${STILLE:-}" ]] && command -v say >/dev/null || return 0
+  say ${STEMME:+-v "$STEMME"} "$1"
 }
 
 repoer=()
@@ -78,6 +86,16 @@ echo
 $dry_run && exit 0
 
 if ! $assume_yes; then
+  # «a», «a and b», «a, b and c»
+  opplest=$(navn "${repoer[${#repoer[@]}-1]}")
+  if [[ ${#repoer[@]} -gt 1 ]]; then
+    forste=()
+    for repo in "${repoer[@]:0:${#repoer[@]}-1}"; do forste+=("$(navn "$repo")"); done
+    printf -v opplest '%s, ' "${forste[@]}"
+    opplest="${opplest%, } and $(navn "${repoer[${#repoer[@]}-1]}")"
+  fi
+  # I bakgrunnen, så du kan svare mens den leser
+  si "Push $opplest?" &
   read -r -p "Push ${#repoer[@]} repoer? [y/N] " svar
   [[ "$svar" =~ ^[yYjJ]$ ]] || { echo "Avbrutt."; exit 1; }
 fi
