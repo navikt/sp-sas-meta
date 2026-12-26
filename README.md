@@ -81,6 +81,8 @@ Har et repo byttet navn, flytter skriptet den lokale mappen til den nye nøkkele
 
 Så kjører du `meta git update` for å klone de nye repoene.
 
+Skriptet henter også repoene til risk, flex og tsm (team sykmelding), med én fil per team: `.meta-risk.yaml`, `.meta-flex.yaml` og `.meta-tsm.yaml`. Du kloner dem til `risk/<repo>`, `flex/<repo>` og `tsm/<repo>` med `meta -c .meta-risk.yaml git update` og tilsvarende for de andre. Vi har bare lesetilgang til repoene til alle de tre teamene. Fordi repoene ikke står i `.meta.yaml`, tar `just pull`, `just push` og de andre oppskriftene ikke med dem.
+
 ## Hvordan .... ?
 
 ### Finne ut av hva jeg kan gjøre med `just`

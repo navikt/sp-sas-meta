@@ -1,0 +1,33 @@
+{
+  "projects": {
+    "risk/helse-brreg": "git@github.com:navikt/helse-brreg.git",
+    "risk/helse-orginfo": "git@github.com:navikt/helse-orginfo.git",
+    "risk/helse-orginfo-open": "git@github.com:navikt/helse-orginfo-open.git",
+    "risk/helse-risk-analyse": "git@github.com:navikt/helse-risk-analyse.git",
+    "risk/helse-risk-datafortellinger": "git@github.com:navikt/helse-risk-datafortellinger.git",
+    "risk/helse-risk-datalagrer": "git@github.com:navikt/helse-risk-datalagrer.git",
+    "risk/helse-risk-dataprodukter": "git@github.com:navikt/helse-risk-dataprodukter.git",
+    "risk/helse-risk-inntekt": "git@github.com:navikt/helse-risk-inntekt.git",
+    "risk/helse-risk-inntekthistorikk": "git@github.com:navikt/helse-risk-inntekthistorikk.git",
+    "risk/helse-risk-kafka": "git@github.com:navikt/helse-risk-kafka.git",
+    "risk/helse-risk-terraform": "git@github.com:navikt/helse-risk-terraform.git",
+    "risk/helse-riskrusk": "git@github.com:navikt/helse-riskrusk.git",
+    "risk/helse-riskvurderer-arbeid": "git@github.com:navikt/helse-riskvurderer-arbeid.git",
+    "risk/helse-riskvurderer-basis": "git@github.com:navikt/helse-riskvurderer-basis.git",
+    "risk/helse-riskvurderer-bedrift": "git@github.com:navikt/helse-riskvurderer-bedrift.git",
+    "risk/helse-riskvurderer-inntekt": "git@github.com:navikt/helse-riskvurderer-inntekt.git",
+    "risk/helse-riskvurderer-inntekthistorikk": "git@github.com:navikt/helse-riskvurderer-inntekthistorikk.git",
+    "risk/helse-riskvurderer-kombi": "git@github.com:navikt/helse-riskvurderer-kombi.git",
+    "risk/helse-riskvurderer-regnskap": "git@github.com:navikt/helse-riskvurderer-regnskap.git",
+    "risk/helse-sigmund": "git@github.com:navikt/helse-sigmund.git",
+    "risk/helserisk-aksjonaerreg": "git@github.com:navikt/helserisk-aksjonaerreg.git",
+    "risk/helserisk-alerts": "git@github.com:navikt/helserisk-alerts.git",
+    "risk/helserisk-antallansatte": "git@github.com:navikt/helserisk-antallansatte.git",
+    "risk/helserisk-arbeid": "git@github.com:navikt/helserisk-arbeid.git",
+    "risk/helserisk-java-python-image": "git@github.com:navikt/helserisk-java-python-image.git",
+    "risk/helserisk-porsjonssnus": "git@github.com:navikt/helserisk-porsjonssnus.git",
+    "risk/helserisk-regnskap": "git@github.com:navikt/helserisk-regnskap.git",
+    "risk/helserisk-treskeverk": "git@github.com:navikt/helserisk-treskeverk.git",
+    "risk/sp-risk-meta": "git@github.com:navikt/sp-risk-meta.git"
+  }
+}

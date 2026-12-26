@@ -82,7 +82,7 @@ list-prs-opprettet-i-dag:
         --json number,title \
         --jq '.[] | "#\(.number) \(.title)"'
 
-# henter repoene til team-sas fra GitHub og oppdaterer .meta.yaml, .gitignore og settings.gradle
+# henter repolistene til team-sas, risk, flex og tsm fra GitHub til .meta.yaml og .meta-<team>.yaml og oppdaterer .gitignore
 [group('Verktøy')]
 oppdater-metaoppsett:
     @{{ justfile_directory() }}/scripts/oppdater-metaoppsett.sh

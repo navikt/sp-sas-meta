@@ -2,6 +2,8 @@
 
 Alle repoer som nevnes i specer, tickets og ADR-er, er sjekket ut i `./<repo>` under sas-meta. Les dem der.
 
+Repoene til risk, flex og tsm (team sykmelding) kan være klonet til `risk/<repo>`, `flex/<repo>` og `tsm/<repo>`. De står i `.meta-<team>.yaml`, ikke i `.meta.yaml`, og bruker ikke `navikt/sp-sas-issues`. Vi har bare lesetilgang til disse repoene, så bruk dem bare som referanse.
+
 ## Issuenumre
 
 Repoene i `.meta.yaml`, både sas-meta og app-repoene, bruker `navikt/sp-sas-issues` som issue-tracker. Skriv issuenumrene våre alltid som `navikt/sp-sas-issues#481`: i svar til brukeren, i commit-meldinger og i PR-er. Når du gjengir, siterer eller oppsummerer issuer, gjør du om hver `#481` fra issueteksten til `navikt/sp-sas-issues#481`.
