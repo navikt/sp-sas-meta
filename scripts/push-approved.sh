@@ -35,7 +35,7 @@ done
 
 if [[ ${#kandidater[@]} -eq 0 ]]; then
   kandidater=(.)
-  while IFS= read -r repo; do kandidater+=("$repo"); done < <(jq -r '.projects | keys[]' .meta.yaml)
+  while IFS= read -r repo; do kandidater+=("$repo"); done < <(meta --json project list | jq -r '.results[] | select(.project != ".") | .data.path')
 fi
 
 navn() {

@@ -221,7 +221,7 @@ else
     i=${#repoer[@]}
     repoer+=("$repo"); siste_push_tid+=("$oppstart"); pid+=("")
     push=$(sist_pushet "$repo" "$siste_push_innen") && start "$i" "${push#* }"
-  done < <(echo .; jq -r '.projects | keys[]' .meta.yaml)
+  done < <(echo .; meta --json project list | jq -r '.results[] | select(.project != ".") | .data.path')
 fi
 
 meld_venter "Watching GitHub Actions. "

@@ -22,7 +22,7 @@ if [[ $# -gt 0 ]]; then
   repoer=("${@%/}")
 else
   repoer=(.)
-  while IFS= read -r repo; do repoer+=("$repo"); done < <(jq -r '.projects | keys[]' .meta.yaml)
+  while IFS= read -r repo; do repoer+=("$repo"); done < <(meta --json project list | jq -r '.results[] | select(.project != ".") | .data.path')
 fi
 
 feilet=()

@@ -178,7 +178,7 @@ idea-git:
         echo '<project version="4">'
         echo '  <component name="VcsDirectoryMappings">'
         echo '    <mapping directory="" vcs="Git" />'
-        for repo in $(jq -r '.projects | keys[]' .meta.yaml); do
+        for repo in $(meta --json project list | jq -r '.results[] | select(.project != ".") | .data.path'); do
             if [ -d "$repo/.git" ]; then echo "    <mapping directory=\"\$PROJECT_DIR\$/$repo\" vcs=\"Git\" />"; fi
         done
         echo '  </component>'
