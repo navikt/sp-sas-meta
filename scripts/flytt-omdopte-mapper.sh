@@ -1,19 +1,31 @@
 #!/usr/bin/env sh
-# Flytter lokale repomapper til nøkkelen i .meta.yaml når et repo har byttet navn,
-# og setter origin til URL-en i .meta.yaml. Kjøres fra rota av metarepoet.
+# Flytter lokale repomapper til nøkkelen i .meta.yaml eller .meta-<team>.yaml når et repo har byttet navn,
+# og setter origin til URL-en derfra. Kjøres fra rota av metarepoet. Repoer flyttes aldri mellom teammappene.
 set -eu
 
 nokkel_for_url() {
-  jq -r --arg url "$1" '.projects | to_entries[] | select(.value == $url) | .key' .meta.yaml
+  printf '%s\n' "$prosjekter" | jq -r --arg url "$1" '.[] | select(.repo == $url) | .path'
 }
+
+omrader=.
+for fil in .meta-*.yaml; do
+  [ -e "$fil" ] || continue
+  omrade=${fil#.meta-}
+  omrader="$omrader ${omrade%.yaml}"
+done
+
+prosjekter=$(for config in .meta.yaml .meta-*.yaml; do
+  [ -e "$config" ] && meta -c "$config" --json project list
+done | jq -s '[.[].results[] | select(.project != ".") | .data]')
 
 reponavn() {
   printf '%s' "$1" | sed -E 's#^.*github\.com[:/]##; s#\.git$##'
 }
 
-for git_mappe in */.git; do
+for git_mappe in $(for omrade in $omrader; do printf '%s\n' "$omrade"/*/.git; done); do
   [ -d "$git_mappe" ] || continue
   mappe=${git_mappe%/.git}
+  mappe=${mappe#./}
   gammel_url=$(git -C "$mappe" remote get-url origin 2>/dev/null) || continue
   if [ "$(nokkel_for_url "$gammel_url")" = "$mappe" ]; then
     continue
@@ -25,6 +37,7 @@ for git_mappe in */.git; do
   fi
   nokkel=$(nokkel_for_url "$ny_url")
   [ -n "$nokkel" ] || continue
+  [ "$(dirname "$mappe")" = "$(dirname "$nokkel")" ] || continue
   if [ "$mappe" = "$nokkel" ] && [ "$gammelt_reponavn" = "$(reponavn "$ny_url")" ]; then
     continue
   fi

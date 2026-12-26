@@ -75,13 +75,16 @@ Dersom du nå åpner `build.gradle.kts` med `Open` (som Project) i IntelliJ så 
 
 ## Legge til nye repos?
 
-Kjør `just oppdater-metaoppsett` eller `./scripts/oppdater-metaoppsett.sh` fra rota av repoet. Skriptet henter alle repoer som Team SAS eier, og skriver dem til `.meta.yaml`. Noen repoer som Team SAS ikke eier, holdes utenfor. Se [scripts/oppdater-metaoppsett.sh](scripts/oppdater-metaoppsett.sh). Skriptet lager også `.gitignore` på nytt, slik at alle app-repoene blir ignorert. Begge filene havner i rota av repoet, uansett hvor du kjører skriptet fra.
+Kjør `just update-repo-list` fra rota av repoet. Oppskriften gjør to ting:
 
-Har et repo byttet navn, flytter skriptet den lokale mappen til den nye nøkkelen i `.meta.yaml` og setter `origin` til den nye URL-en. Skriptet kjenner igjen mappen på `origin`, også når den peker på det gamle reponavnet. En mappe med ucommittede endringer blir ikke flyttet, og en mappe som finnes fra før, blir ikke overskrevet. Skriptet sier fra i begge tilfellene, og da flytter du selv. Testene for flyttingen kjører du med `./scripts/flytt-omdopte-mapper.test.sh`.
+1. [scripts/oppdater-metaoppsett.sh](scripts/oppdater-metaoppsett.sh) henter alle repoer som Team SAS eier, og skriver dem til `.meta.yaml`. Noen repoer som Team SAS ikke eier, holdes utenfor. Skriptet lager også `.gitignore` på nytt, slik at alle app-repoene blir ignorert.
+2. `just sync-repos` får mappene til å stemme med listene. Den kjører [scripts/synk-repoer.sh](scripts/synk-repoer.sh), som flytter omdøpte repoer, kloner nye repoer og rydder bort repoer som ikke står i noen liste lenger. Før den rydder, viser den hvilke repoer som blir fjernet, og spør. Et repo med ucommittede endringer, stasher eller commits som ikke er pushet, blir aldri fjernet. Filer som git ignorerer, som `.env` og `target/`, blir derimot slettet sammen med repoet.
 
-Så kjører du `meta git update` for å klone de nye repoene.
+Du kan kjøre `just sync-repos` alene, for eksempel etter å ha pullet sas-meta med endringer i listene fra andre.
 
-Skriptet henter også repoene til risk, flex og tsm (team sykmelding), med én fil per team: `.meta-risk.yaml`, `.meta-flex.yaml` og `.meta-tsm.yaml`. Du kloner dem til `risk/<repo>`, `flex/<repo>` og `tsm/<repo>` med `meta -c .meta-risk.yaml git update` og tilsvarende for de andre. Vi har bare lesetilgang til repoene til alle de tre teamene. Fordi repoene ikke står i `.meta.yaml`, tar `just pull`, `just push` og de andre oppskriftene ikke med dem.
+Skriptet henter også repoene til risk, flex og tsm (team sykmelding), med én fil per team: `.meta-risk.yaml`, `.meta-flex.yaml` og `.meta-tsm.yaml`. `just sync-repos` kloner dem til `risk/<repo>`, `flex/<repo>` og `tsm/<repo>`,. Vi har bare lesetilgang til repoene til alle de tre teamene. Fordi repoene ikke står i `.meta.yaml`, tar `just pull`, `just push` og de andre oppskriftene ikke med dem.
+
+Har et repo byttet navn, flytter `just sync-repos` den lokale mappen til den nye nøkkelen i `.meta.yaml` eller `.meta-<team>.yaml` og setter `origin` til den nye URL-en. Et repo i en teammappe flyttes bare innenfor den mappen. Skriptet kjenner igjen mappen på `origin`, også når den peker på det gamle reponavnet. En mappe med ucommittede endringer blir ikke flyttet, og en mappe som finnes fra før, blir ikke overskrevet. Skriptet sier fra i begge tilfellene, og da flytter du selv. Testene for flyttingen kjører du med `./scripts/flytt-omdopte-mapper.test.sh`.
 
 ## Hvordan .... ?
 

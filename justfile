@@ -82,10 +82,16 @@ list-prs-opprettet-i-dag:
         --json number,title \
         --jq '.[] | "#\(.number) \(.title)"'
 
-# henter repolistene til team-sas, risk, flex og tsm fra GitHub til .meta.yaml og .meta-<team>.yaml og oppdaterer .gitignore
+# henter repolistene til team-sas, risk, flex og tsm fra GitHub til .meta.yaml og .meta-<team>.yaml, oppdaterer .gitignore og kjører sync-repos etterpå
 [group('Verktøy')]
-oppdater-metaoppsett:
+update-repo-list:
     @{{ justfile_directory() }}/scripts/oppdater-metaoppsett.sh
+    @just --justfile "{{ justfile() }}" sync-repos
+
+# får mappene til å stemme med .meta.yaml og .meta-<team>.yaml: flytter omdøpte repoer, kloner nye og spør før repoer som ikke er med lenger, ryddes bort
+[group('Verktøy')]
+sync-repos:
+    @{{ justfile_directory() }}/scripts/synk-repoer.sh
 
 # viser GitHub-beskrivelsen til alle repoene
 [group('Verktøy')]

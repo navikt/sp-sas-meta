@@ -23,6 +23,10 @@ meta() {
   printf '{"projects": {%s}}\n' "$1" > "$rot/.meta.yaml"
 }
 
+meta_team() {
+  printf '{"projects": {%s}}\n' "$2" > "$rot/.meta-$1.yaml"
+}
+
 lag_repo() {
   git init -q "$rot/$1"
   git -C "$rot/$1" remote add origin "$2"
@@ -128,6 +132,30 @@ lag_repo sp-spleis https://github.com/navikt/sp-spleis.git
 gh_svarer sp-spleis git@github.com:navikt/sp-spleis.git
 kjor
 forvent "origin" "$(origin sp-spleis)" https://github.com/navikt/sp-spleis.git
+rm -rf "$rot"
+
+test="repo i en teammappe som har byttet navn, flyttes innenfor teammappen"
+nytt_oppsett
+meta '"sp-spleis": "git@github.com:navikt/sp-spleis.git"'
+meta_team risk '"risk/helserisk-ny": "git@github.com:navikt/helserisk-ny.git"'
+lag_repo risk/helserisk-gammel git@github.com:navikt/helserisk-gammel.git
+gh_svarer helserisk-gammel git@github.com:navikt/helserisk-ny.git
+kjor
+forvent "gammel mappe" "$(finnes risk/helserisk-gammel)" nei
+forvent "origin i ny mappe" "$(origin risk/helserisk-ny)" git@github.com:navikt/helserisk-ny.git
+rm -rf "$rot"
+
+test="repo som har byttet team, flyttes ikke til en annen teammappe"
+nytt_oppsett
+meta '"sp-spleis": "git@github.com:navikt/sp-spleis.git"'
+meta_team risk '"risk/helserisk-ny": "git@github.com:navikt/helserisk-ny.git"'
+meta_team flex '"flex/flex-repo": "git@github.com:navikt/flex-repo.git"'
+lag_repo flex/helserisk-gammel git@github.com:navikt/helserisk-gammel.git
+gh_svarer helserisk-gammel git@github.com:navikt/helserisk-ny.git
+kjor
+forvent "gammel mappe" "$(finnes flex/helserisk-gammel)" ja
+forvent "mappe i annen teammappe" "$(finnes risk/helserisk-ny)" nei
+forvent "origin" "$(origin flex/helserisk-gammel)" git@github.com:navikt/helserisk-gammel.git
 rm -rf "$rot"
 
 if [ "$feil" -ne 0 ]; then exit 1; fi

@@ -46,5 +46,3 @@ done
     printf '/%s/\n' "${team%%:*}"
   done
 } > .gitignore
-
-./scripts/flytt-omdopte-mapper.sh
