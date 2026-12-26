@@ -6,15 +6,40 @@ meta_project := file_name(justfile_directory())
 default:
     @just --list --unsorted
 
-# puller alle repoene, også metarepoet, og viser commitene som kom inn fra origin
+# puller alle repoene, også metarepoet, og viser commitene som kom inn fra origin. Fortsetter når et repo feiler, og feiler selv til slutt
 [group('Git')]
 pull:
-    @meta --parallel exec -- sh -c 'forrige=$(git rev-parse HEAD) && git pull -q --all --rebase --autostash && git --no-pager log --oneline "$forrige..@{u}"'
+    @{{ justfile_directory() }}/scripts/pull-og-vis-commits.sh
 
-# puller alle repoene, også metarepoet, uten utskrift, bortsett fra hvilke som feilet
+# puller alle repoene, også metarepoet, og viser bare feilene
 [group('Git')]
 pull-quiet:
-    @meta -s --parallel exec git pull --all --rebase --autostash
+    @meta --parallel git pull --quiet --all --rebase --autostash
+
+# puller repoene til de andre teamene (risk, flex og tsm) i risk/, flex/ og tsm/, og viser bare feilene. Kjør sync-repos først for å klone dem
+[group('Git')]
+pull-other-teams:
+    #!/usr/bin/env bash
+    set -uo pipefail
+    ok=true
+    for fil in .meta-*.yaml; do
+        [ -e "$fil" ] || continue
+        mappe=${fil#.meta-}
+        mappe=${mappe%.yaml}
+        antall=$(meta -c "$fil" --json project list | jq '[.results[] | select(.project != ".")] | length')
+        echo "Oppdaterer $antall repoer for $mappe"
+        meta -c "$fil" --parallel --exclude . git pull --quiet --all --rebase --autostash || ok=false
+    done
+    "$ok"
+
+# puller alle repoene, også metarepoet og repoene til de andre teamene, og viser commitene som kom inn i våre repoer. Fortsetter når et repo feiler, og feiler selv til slutt
+[group('Git')]
+pull-all:
+    #!/usr/bin/env bash
+    ok=true
+    just --justfile {{ quote(justfile()) }} pull || ok=false
+    just --justfile {{ quote(justfile()) }} pull-other-teams || ok=false
+    "$ok"
 
 # viser både upushede commits og ucommitede filer i alle repoene, også metarepoet
 [group('Git')]

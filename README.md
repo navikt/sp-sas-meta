@@ -82,7 +82,7 @@ Kjør `just update-repo-list` fra rota av repoet. Oppskriften gjør to ting:
 
 Du kan kjøre `just sync-repos` alene, for eksempel etter å ha pullet sas-meta med endringer i listene fra andre.
 
-Skriptet henter også repoene til risk, flex og tsm (team sykmelding), med én fil per team: `.meta-risk.yaml`, `.meta-flex.yaml` og `.meta-tsm.yaml`. `just sync-repos` kloner dem til `risk/<repo>`, `flex/<repo>` og `tsm/<repo>`,. Vi har bare lesetilgang til repoene til alle de tre teamene. Fordi repoene ikke står i `.meta.yaml`, tar `just pull`, `just push` og de andre oppskriftene ikke med dem.
+Skriptet henter også repoene til risk, flex og tsm (team sykmelding), med én fil per team: `.meta-risk.yaml`, `.meta-flex.yaml` og `.meta-tsm.yaml`. `just sync-repos` kloner dem til `risk/<repo>`, `flex/<repo>` og `tsm/<repo>`, og `just pull-other-teams` puller dem. `just pull-all` puller både våre repoer og deres. Vi har bare lesetilgang til repoene til alle de tre teamene. Fordi repoene ikke står i `.meta.yaml`, tar `just pull`, `just push` og de andre oppskriftene ikke med dem.
 
 Har et repo byttet navn, flytter `just sync-repos` den lokale mappen til den nye nøkkelen i `.meta.yaml` eller `.meta-<team>.yaml` og setter `origin` til den nye URL-en. Et repo i en teammappe flyttes bare innenfor den mappen. Skriptet kjenner igjen mappen på `origin`, også når den peker på det gamle reponavnet. En mappe med ucommittede endringer blir ikke flyttet, og en mappe som finnes fra før, blir ikke overskrevet. Skriptet sier fra i begge tilfellene, og da flytter du selv. Testene for flyttingen kjører du med `./scripts/flytt-omdopte-mapper.test.sh`.
 
