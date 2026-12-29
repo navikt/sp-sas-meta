@@ -6,40 +6,17 @@ meta_project := file_name(justfile_directory())
 default:
     @just --list --unsorted
 
-# puller alle repoene, også metarepoet, og viser commitene som kom inn fra origin. Fortsetter når et repo feiler, og feiler selv til slutt
+# henter endringene i våre repoer og metarepoet og viser commitene som kom inn. --team <navn> eller --all-teams tar med repoene til risk, flex eller tsm. Sier fra om repoer som ikke er klonet. Fortsetter når et repo feiler, og feiler selv til slutt
 [group('Git')]
-pull:
-    @{{ justfile_directory() }}/scripts/pull-og-vis-commits.sh
+[positional-arguments]
+pull *flagg:
+    @{{ justfile_directory() }}/scripts/pull.sh "$@"
 
-# puller alle repoene, også metarepoet, og viser bare feilene
+# som pull, men viser bare feilene
 [group('Git')]
-pull-quiet:
-    @meta --parallel git pull --quiet --all --rebase --autostash
-
-# puller repoene til de andre teamene (risk, flex og tsm) i risk/, flex/ og tsm/, og viser bare feilene. Kjør sync-repos først for å klone dem
-[group('Git')]
-pull-other-teams:
-    #!/usr/bin/env bash
-    set -uo pipefail
-    ok=true
-    for fil in .meta-*.yaml; do
-        [ -e "$fil" ] || continue
-        mappe=${fil#.meta-}
-        mappe=${mappe%.yaml}
-        antall=$(meta -c "$fil" --json project list | jq '[.results[] | select(.project != ".")] | length')
-        echo "Oppdaterer $antall repoer for $mappe"
-        meta -c "$fil" --parallel --exclude . git pull --quiet --all --rebase --autostash || ok=false
-    done
-    "$ok"
-
-# puller alle repoene, også metarepoet og repoene til de andre teamene, og viser commitene som kom inn i våre repoer. Fortsetter når et repo feiler, og feiler selv til slutt
-[group('Git')]
-pull-all:
-    #!/usr/bin/env bash
-    ok=true
-    just --justfile {{ quote(justfile()) }} pull || ok=false
-    just --justfile {{ quote(justfile()) }} pull-other-teams || ok=false
-    "$ok"
+[positional-arguments]
+pull-quiet *flagg:
+    @{{ justfile_directory() }}/scripts/pull.sh --quiet "$@"
 
 # viser både upushede commits og ucommitede filer i alle repoene, også metarepoet
 [group('Git')]
@@ -107,16 +84,17 @@ list-prs-opprettet-i-dag:
         --json number,title \
         --jq '.[] | "#\(.number) \(.title)"'
 
-# henter repolistene til team-sas, risk, flex og tsm fra GitHub til .meta.yaml og .meta-<team>.yaml, oppdaterer .gitignore og kjører sync-repos etterpå
+# henter repolistene til team-sas, risk, flex og tsm fra GitHub til .meta.yaml og .meta-<team>.yaml og oppdaterer .gitignore. Endrer ikke mappene; commit endringene og kjør sync-repo-folders. --check feiler hvis listene er utdatert, uten å skrive noe
 [group('Verktøy')]
-update-repo-list:
-    @{{ justfile_directory() }}/scripts/oppdater-metaoppsett.sh
-    @just --justfile "{{ justfile() }}" sync-repos
+[positional-arguments]
+update-repo-list *flagg:
+    @{{ justfile_directory() }}/scripts/oppdater-metaoppsett.sh "$@"
 
-# får mappene til å stemme med .meta.yaml og .meta-<team>.yaml: flytter omdøpte repoer, kloner nye og spør før repoer som ikke er med lenger, ryddes bort
+# får mappene til å stemme med .meta.yaml: flytter omdøpte repoer, kloner nye og spør før repoer som ikke er med lenger, ryddes bort. --team <navn> eller --all-teams tar med risk/, flex/ eller tsm/. --dry-run viser hva som ville skjedd
 [group('Verktøy')]
-sync-repos:
-    @{{ justfile_directory() }}/scripts/synk-repoer.sh
+[positional-arguments]
+sync-repo-folders *flagg:
+    @{{ justfile_directory() }}/scripts/synk-repomapper.sh "$@"
 
 # viser GitHub-beskrivelsen til alle repoene
 [group('Verktøy')]

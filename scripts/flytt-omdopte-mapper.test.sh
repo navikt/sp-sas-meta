@@ -38,7 +38,7 @@ gh_svarer() {
 }
 
 kjor() {
-  (cd "$rot" && GH_FAKE_ROT="$rot" PATH="$rot/bin:$PATH" sh "$skript") > "$rot/utdata" 2>&1 \
+  (cd "$rot" && GH_FAKE_ROT="$rot" PATH="$rot/bin:$PATH" sh "$skript" "$@") > "$rot/utdata" 2>&1 \
     || { echo "FEIL i «$test»: skriptet feilet"; cat "$rot/utdata"; feil=1; }
 }
 
@@ -156,6 +156,28 @@ kjor
 forvent "gammel mappe" "$(finnes flex/helserisk-gammel)" ja
 forvent "mappe i annen teammappe" "$(finnes risk/helserisk-ny)" nei
 forvent "origin" "$(origin flex/helserisk-gammel)" git@github.com:navikt/helserisk-gammel.git
+rm -rf "$rot"
+
+test="--dry-run sier hva som ville blitt flyttet, uten å flytte"
+nytt_oppsett
+meta '"sp-spleis": "git@github.com:navikt/sp-spleis.git"'
+lag_repo spleis git@github.com:navikt/helse-spleis.git
+gh_svarer helse-spleis git@github.com:navikt/sp-spleis.git
+kjor --dry-run
+forvent "gammel mappe" "$(finnes spleis)" ja
+forvent "origin" "$(origin spleis)" git@github.com:navikt/helse-spleis.git
+forvent "melding" "$(grep -c 'Ville flyttet spleis til sp-spleis' "$rot/utdata")" 1
+rm -rf "$rot"
+
+test="teammapper som ikke er valgt som område, blir ikke rørt"
+nytt_oppsett
+meta '"sp-spleis": "git@github.com:navikt/sp-spleis.git"'
+meta_team risk '"risk/helserisk-ny": "git@github.com:navikt/helserisk-ny.git"'
+lag_repo risk/helserisk-gammel git@github.com:navikt/helserisk-gammel.git
+gh_svarer helserisk-gammel git@github.com:navikt/helserisk-ny.git
+kjor .
+forvent "gammel mappe" "$(finnes risk/helserisk-gammel)" ja
+forvent "origin" "$(origin risk/helserisk-gammel)" git@github.com:navikt/helserisk-gammel.git
 rm -rf "$rot"
 
 if [ "$feil" -ne 0 ]; then exit 1; fi

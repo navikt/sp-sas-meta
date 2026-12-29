@@ -13,8 +13,9 @@
 # Før du kjører:
 #   Skriptet ser bare repoer som er sjekket ut lokalt, og leser workflow-filene slik de ligger lokalt.
 #   Sjekk derfor at det ikke har kommet nye repoer siden sist, og at alt er oppdatert:
-#     just update-repo-list       # henter repolisten fra GitHub og kloner nye repoer
-#     just pull                   # oppdaterer workflow-filene
+#     just update-repo-list --check   # sjekker at repolisten stemmer med GitHub
+#     just sync-repo-folders          # kloner nye repoer
+#     just pull                       # oppdaterer workflow-filene
 #   Kjør så med --dry-run og se over listen før du trigger.
 #
 # Bruk (fra hvor som helst):

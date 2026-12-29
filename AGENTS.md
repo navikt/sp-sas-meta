@@ -2,7 +2,7 @@
 
 Alle repoer som nevnes i specer, tickets og ADR-er, er sjekket ut i `./<repo>` under sas-meta. Les dem der.
 
-Repoene til risk, flex og tsm (team sykmelding) kan være klonet til `risk/<repo>`, `flex/<repo>` og `tsm/<repo>`. De står i `.meta-<team>.yaml`, ikke i `.meta.yaml`, og bruker ikke `navikt/sp-sas-issues`. Vi har bare lesetilgang til disse repoene, så bruk dem bare som referanse.
+Repoene til risk, flex og tsm (team sykmelding) kan være klonet til `risk/<repo>`, `flex/<repo>` og `tsm/<repo>`. De står i `.meta-<team>.yaml`, ikke i `.meta.yaml`, og bruker ikke `navikt/sp-sas-issues`. Mangler de, kloner du dem med `just sync-repo-folders --all-teams` eller `--team <team>`. Vi har bare lesetilgang til disse repoene, så bruk dem bare som referanse.
 
 ## Issuenumre
 
